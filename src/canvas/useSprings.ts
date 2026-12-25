@@ -4,7 +4,11 @@ import { useEditor } from '../state/store'
 import { SPRING_BODY_LIMIT, stepSprings, type SpringBody } from '../graph/springs'
 
 /** Frames of stillness before the figure is taken to have settled. */
-const STILL_FRAMES = 24
+const STILL_FRAMES = 16
+/** Below this many pixels a frame the figure counts as still. */
+const STILL_SPEED = 0.3
+/** Below this it has found its shape, and the camera can frame it. */
+const SHAPED_SPEED = 1.4
 /** How often the moving figure is written back to the document. */
 const COMMIT_EVERY_MS = 250
 
@@ -31,8 +35,14 @@ export const useSprings = (cy: Core | null, enabled: boolean): RefObject<boolean
     const bodies = new Map<string, SpringBody>()
     let frame = 0
     let still = 0
+    let calm = 0
     let lastCommit = 0
     let moved = false
+    // The camera follows once the figure has found its new shape: when the
+    // springs are switched on, and when a different graph arrives under them.
+    // Not after a drag, which leaves the view where the user put it.
+    let reframe = true
+    let count = -1
 
     const commit = () => {
       if (!moved) return
@@ -45,10 +55,16 @@ export const useSprings = (cy: Core | null, enabled: boolean): RefObject<boolean
       useEditor.getState().commitPositions(positions, 'Springs', true)
     }
 
+    const frameIt = () => {
+      if (reframe && cy.nodes().length > 0) useEditor.getState().requestView('fit')
+      reframe = false
+    }
+
     const sleep = () => {
       live.current = false
       frame = 0
       commit()
+      frameIt()
     }
 
     const tick = (time: number) => {
@@ -56,6 +72,9 @@ export const useSprings = (cy: Core | null, enabled: boolean): RefObject<boolean
       if (nodes.length === 0 || nodes.length > SPRING_BODY_LIMIT) return sleep()
 
       const held = cy.nodes(':grabbed').nonempty()
+      if (count >= 0 && Math.abs(nodes.length - count) > 2) reframe = true
+      if (held) reframe = false
+      count = nodes.length
       const index = new Map<string, number>()
       const list: SpringBody[] = []
       let cx = 0
@@ -99,7 +118,9 @@ export const useSprings = (cy: Core | null, enabled: boolean): RefObject<boolean
       })
       if (speed > 0.02) moved = true
 
-      still = speed < 0.12 && !held ? still + 1 : 0
+      calm = speed < SHAPED_SPEED && !held ? calm + 1 : 0
+      if (calm >= 8) frameIt()
+      still = speed < STILL_SPEED && !held ? still + 1 : 0
       if (still >= STILL_FRAMES) return sleep()
       if (time - lastCommit > COMMIT_EVERY_MS && !held) {
         lastCommit = time

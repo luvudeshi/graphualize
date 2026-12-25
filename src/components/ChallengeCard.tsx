@@ -32,7 +32,11 @@ const Card = ({ challenge }: { challenge: Challenge }) => {
   const setChallenge = useUi((s) => s.setChallenge)
   const solvedSet = useChallengeProgress((s) => s.solved)
   const mark = useChallengeProgress((s) => s.mark)
-  const [minimised, setMinimised] = useState(false)
+  // On a phone the screen is too small to hold the whole card and a drawing,
+  // so it starts folded down to its title and lamps.
+  const [minimised, setMinimised] = useState(
+    () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 47.99rem)').matches,
+  )
   // The hint is open for one challenge at a time, so it is folded away again
   // whenever a different challenge is put up.
   const [hintFor, setHintFor] = useState<string | null>(null)

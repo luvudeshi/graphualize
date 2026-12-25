@@ -326,9 +326,10 @@
       bottom: 3.5rem;
     }
 
+    /* The drawing has little room here: the scale keeps its ends and its
+       ramp, and the sentence is left to the lens key's title. */
     .gz-wb-deck-meaning {
-      flex-basis: 100%;
-      margin-left: 0;
+      display: none;
     }
   }
 

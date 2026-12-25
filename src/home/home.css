@@ -622,6 +622,27 @@
     }
   }
 
+  /* The fills of the small figures, by ink. */
+  .gz-home-fill[data-ink='red'] {
+    fill: var(--gz-home-red);
+  }
+
+  .gz-home-fill[data-ink='blue'] {
+    fill: var(--gz-home-blue);
+  }
+
+  .gz-home-fill[data-ink='yellow'] {
+    fill: var(--gz-home-yellow);
+  }
+
+  .gz-home-fill[data-ink='ink'] {
+    fill: var(--gz-home-ink);
+  }
+
+  .gz-home-fill[data-ink='faint'] {
+    fill: var(--gz-home-hair);
+  }
+
   /* ---------------------------------------------------------------- */
   /* The live demo                                                     */
   /* ---------------------------------------------------------------- */
@@ -1354,6 +1375,12 @@
 
   .gz-home-ink-line[data-thin] {
     stroke-width: 1;
+  }
+
+  /* A filled point that stands on lines keeps a ring of ink round it. */
+  .gz-home-ringed {
+    stroke: var(--gz-home-ink);
+    stroke-width: 1.5;
   }
 
   .gz-home-stroke {

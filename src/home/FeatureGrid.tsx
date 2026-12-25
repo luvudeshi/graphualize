@@ -165,8 +165,135 @@ const LocalFigure = () => (
   </Figure>
 )
 
+/* A betweenness lens: the vertex most paths run through is largest and
+   hottest, the leaves smallest. */
+const LENS_AT: [number, number, number, string][] = [
+  [60, 40, 9, 'red'],
+  [34, 40, 6.5, 'yellow'],
+  [86, 40, 6.5, 'yellow'],
+  [12, 20, 3.5, 'ink'],
+  [12, 60, 3.5, 'ink'],
+  [108, 20, 3.5, 'ink'],
+  [108, 60, 3.5, 'ink'],
+]
+const LENS_EDGES: [number, number][] = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]]
+
+const LensFigure = () => (
+  <Figure>
+    {LENS_EDGES.map(([a, b]) => (
+      <line
+        key={`${a}${b}`}
+        x1={LENS_AT[a]![0]}
+        y1={LENS_AT[a]![1]}
+        x2={LENS_AT[b]![0]}
+        y2={LENS_AT[b]![1]}
+        className="gz-home-ink-line"
+      />
+    ))}
+    {LENS_AT.map(([x, y, r, ink]) => (
+      <circle key={`${x}${y}`} cx={x} cy={y} r={r} className="gz-home-fill gz-home-ringed" data-ink={ink} />
+    ))}
+  </Figure>
+)
+
+/* An edge drawn as the spring it becomes, with one end in hand. */
+const SPRING = (() => {
+  const from = { x: 22, y: 58 }
+  const to = { x: 92, y: 24 }
+  const turns = 7
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const length = Math.hypot(dx, dy)
+  const nx = -dy / length
+  const ny = dx / length
+  const points = [`${from.x},${from.y}`]
+  for (let i = 1; i < turns * 2; i++) {
+    const t = 0.12 + (0.76 * i) / (turns * 2)
+    const side = i % 2 ? 6 : -6
+    points.push(`${(from.x + dx * t + nx * side).toFixed(1)},${(from.y + dy * t + ny * side).toFixed(1)}`)
+  }
+  points.push(`${to.x},${to.y}`)
+  return { from, to, points: points.join(' ') }
+})()
+
+const SpringFigure = () => (
+  <Figure>
+    <polyline points={SPRING.points} className="gz-home-ink-line" fill="none" />
+    <path d="M103 14a16 16 0 0 1 4 14M109 8a24 24 0 0 1 6 22" className="gz-home-ink-line" data-thin fill="none" />
+    <circle cx={SPRING.from.x} cy={SPRING.from.y} r="5" className="gz-home-fill" data-ink="ink" />
+    <circle cx={SPRING.to.x} cy={SPRING.to.y} r="7" className="gz-home-fill gz-home-ringed" data-ink="red" />
+  </Figure>
+)
+
+/* The Petersen graph, which the display knows by name. */
+const PETERSEN = Array.from({ length: 5 }, (_, i) => {
+  const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 5
+  return {
+    outer: { x: 60 + 33 * Math.cos(angle), y: 42 + 33 * Math.sin(angle) },
+    inner: { x: 60 + 15 * Math.cos(angle), y: 42 + 15 * Math.sin(angle) },
+  }
+})
+
+const NameFigure = () => (
+  <Figure>
+    {PETERSEN.map((p, i) => {
+      const next = PETERSEN[(i + 1) % 5]!
+      const skip = PETERSEN[(i + 2) % 5]!
+      return (
+        <g key={i}>
+          <line x1={p.outer.x} y1={p.outer.y} x2={next.outer.x} y2={next.outer.y} className="gz-home-ink-line" />
+          <line x1={p.inner.x} y1={p.inner.y} x2={skip.inner.x} y2={skip.inner.y} className="gz-home-ink-line" />
+          <line x1={p.outer.x} y1={p.outer.y} x2={p.inner.x} y2={p.inner.y} className="gz-home-ink-line" />
+        </g>
+      )
+    })}
+    {PETERSEN.map((p, i) => (
+      <g key={i}>
+        <circle cx={p.outer.x} cy={p.outer.y} r="3.4" className="gz-home-fill" data-ink="red" />
+        <circle cx={p.inner.x} cy={p.inner.y} r="3.4" className="gz-home-fill" data-ink="red" />
+      </g>
+    ))}
+  </Figure>
+)
+
+/* Three conditions, two of their lamps lit. */
+const ChallengeFigure = () => (
+  <Figure>
+    {[20, 40, 60].map((y, i) => (
+      <g key={y}>
+        {i < 2 ? (
+          <circle cx="26" cy={y} r="5.5" className="gz-home-fill gz-home-ringed" data-ink="red" />
+        ) : (
+          <circle cx="26" cy={y} r="5.5" className="gz-home-ink-line" fill="none" />
+        )}
+        <line x1="42" y1={y} x2={[102, 88, 96][i]} y2={y} className="gz-home-stroke" data-ink={i < 2 ? 'blue' : 'yellow'} />
+      </g>
+    ))}
+  </Figure>
+)
+
 const DEFINITIONS: { title: string; line: ReactNode; figure: ReactNode }[] = [
   { title: 'Algorithms', line: ALGORITHMS, figure: <BfsFigure /> },
+  {
+    title: 'Lenses',
+    line: 'Colour and size the vertices by degree, eccentricity, closeness or betweenness, with the value beside each one.',
+    figure: <LensFigure />,
+  },
+  {
+    title: 'Springs',
+    line: 'Switch them on and every edge pulls while every pair of vertices pushes. Drag one vertex and the drawing rearranges itself.',
+    figure: <SpringFigure />,
+  },
+  {
+    title: 'Names',
+    line: 'Draw the Petersen graph, K₃,₃, a wheel or a hypercube and the display says so, proved by an isomorphism check.',
+    figure: <NameFigure />,
+  },
+  {
+    title: 'Challenges',
+    line: 'Sixteen drawing puzzles, checked as you draw. Each condition has a lamp that lights the moment it holds.',
+    figure: <ChallengeFigure />,
+  },
   {
     title: 'Hard problems',
     line: 'Chromatic number, maximum clique and Hamiltonian cycles are exact on small graphs. Past the limit you get bounds or “not computed”, not a guess.',
