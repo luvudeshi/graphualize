@@ -174,6 +174,47 @@ export const canvasTheme = (dark: boolean): CanvasTheme =>
  * The letter colour for a vertex filled with a highlight colour: light on
  * the signal, the slate and black, ink on the pale warm tint.
  */
+/*
+ * A lens colours each vertex by where its value falls between the least and
+ * the greatest on screen. The scale runs one way in lightness as well as in
+ * hue, so it still reads without colour: by day a hotter vertex is darker,
+ * by night it glows brighter.
+ */
+const DAY_HEAT = ['#efe9df', '#f1b48d', '#cf440d', '#8a2b06']
+const NIGHT_HEAT = ['#3f3d3a', '#9a4a26', '#ff6b2c', '#ffd2b5']
+
+const channels = (hex: string): [number, number, number] => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+]
+
+const luminance = (hex: string): number => {
+  const [r, g, b] = channels(hex).map((c) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** The fill for a lens level from 0 to 1, with a letter colour that reads on it. */
+export const heatFill = (theme: CanvasTheme, level: number): { fill: string; ink: string } => {
+  const stops = theme.dark ? NIGHT_HEAT : DAY_HEAT
+  const t = Math.min(1, Math.max(0, Number.isFinite(level) ? level : 0)) * (stops.length - 1)
+  const i = Math.min(stops.length - 2, Math.floor(t))
+  const from = channels(stops[i]!)
+  const to = channels(stops[i + 1]!)
+  const mix = from.map((c, k) => Math.round(c + (to[k]! - c) * (t - i)))
+  const fill = `#${mix.map((c) => c.toString(16).padStart(2, '0')).join('')}`
+  const [light, dark] = theme.dark ? [NIGHT.ink, NIGHT.onLight] : [DAY.onDark, DAY.ink]
+  return { fill, ink: contrast(fill, light) >= contrast(fill, dark) ? light : dark }
+}
+
 export const highlightInk = (theme: CanvasTheme, fill: string): string => {
   const at = theme.palette.indexOf(fill)
   if (at >= 0) return theme.paletteInk[at]!

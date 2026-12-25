@@ -7,7 +7,10 @@ import cytoscape, {
 } from 'cytoscape'
 import { useEditor } from '../state/store'
 import { useTheme } from '../hooks/useTheme'
-import { canvasTheme, highlightInk, modeColor } from './theme'
+import { canvasTheme, heatFill, highlightInk, modeColor } from './theme'
+import { measure, measureLevel } from '../graph/properties/centrality'
+import { memoByStructure } from '../graph/cache'
+import { useSprings } from './useSprings'
 import { buildStylesheet } from './style'
 import { emptyHighlight, stepToHighlight, witnessToHighlight } from './highlight'
 import type { HighlightRequest, VertexId } from '../graph/model/types'
@@ -42,6 +45,8 @@ interface ContextTarget {
  * large weighted graph does not re-render the overlay on every pan frame.
  */
 const WEIGHT_SLIP_LIMIT = 400
+/** How far the document may trail the screen while springs are moving it. */
+const SPRING_SLACK = 90
 /** Slips whose centres fall closer than this (px) are moved along their edge. */
 const SLIP_CLEARANCE = 16
 
@@ -87,6 +92,8 @@ export const GraphCanvas = () => {
   const overlayActive = useRef(false)
 
   const [cy, setCy] = useState<Core | null>(null)
+  /** True while live springs are moving the figure. */
+  const springsLive = useSprings(cy, useUi((s) => s.springs))
   const [menu, setMenu] = useState<ContextTarget | null>(null)
   const [viewportTick, setViewportTick] = useState(0)
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null)
@@ -103,6 +110,7 @@ export const GraphCanvas = () => {
   const activeWitness = useEditor((s) => s.activeWitness)
   const algorithm = useEditor((s) => s.algorithm)
   const viewRequest = useEditor((s) => s.viewRequest)
+  const lens = useUi((s) => s.lens)
 
   const highlight: HighlightRequest = useMemo(() => {
     if (algorithm) {
@@ -110,8 +118,24 @@ export const GraphCanvas = () => {
       return step ? stepToHighlight(step) : emptyHighlight()
     }
     if (activeWitness) return witnessToHighlight(activeWitness.witness, graph)
+    if (lens) {
+      // A lens is the screen's resting state: a witness or a run takes over.
+      const reading = memoByStructure(`lens:${lens}`, graph.structureKey(), () =>
+        measure(graph, lens),
+      )
+      if (reading) {
+        const heat: Record<string, number> = {}
+        const badges: Record<string, string> = {}
+        for (const id of graph.vertexIds) {
+          const value = reading.values[id] ?? 0
+          heat[id] = measureLevel(reading, value)
+          badges[id] = reading.format(value)
+        }
+        return { vertices: {}, edges: {}, heat, badges, caption: `${reading.name} lens` }
+      }
+    }
     return emptyHighlight()
-  }, [algorithm, activeWitness, graph])
+  }, [algorithm, activeWitness, graph, lens])
 
   /* ---------------------------------------------------------------- */
   /* Instance lifecycle                                                */
@@ -380,7 +404,11 @@ export const GraphCanvas = () => {
         } else {
           if (existing.data('label') !== v.label) existing.data('label', v.label)
           const p = (existing as NodeSingular).position()
-          if (!draggingRef.current && (Math.abs(p.x - v.x) > 0.5 || Math.abs(p.y - v.y) > 0.5)) {
+          const far = Math.max(Math.abs(p.x - v.x), Math.abs(p.y - v.y))
+          // While springs are moving the figure the document trails the
+          // screen by a fraction of a second; only a real jump (a layout, an
+          // undo) is a move to follow.
+          if (!draggingRef.current && far > (springsLive.current ? SPRING_SLACK : 0.5)) {
             moves.push({ node: existing as NodeSingular, x: v.x, y: v.y })
           }
         }
@@ -400,7 +428,7 @@ export const GraphCanvas = () => {
       }
     })
 
-    const animate = moves.length <= 400 && !prefersReducedMotion()
+    const animate = moves.length <= 400 && !prefersReducedMotion() && !springsLive.current
     for (const move of moves) {
       if (animate) {
         move.node
@@ -411,6 +439,7 @@ export const GraphCanvas = () => {
       }
     }
   }, [doc])
+
 
   /* ---------------------------------------------------------------- */
   /* Selection sync (store -> canvas)                                  */
@@ -441,6 +470,7 @@ export const GraphCanvas = () => {
     const vertexModes = highlight.vertices ?? {}
     const edgeModes = highlight.edges ?? {}
     const colors = highlight.colors ?? {}
+    const heat = highlight.heat ?? {}
     const anyHighlight =
       Object.keys(vertexModes).length > 0 ||
       Object.keys(edgeModes).length > 0 ||
@@ -465,7 +495,16 @@ export const GraphCanvas = () => {
           // Shape carries the same information as colour for the first few
           // groups, so a partition or colouring is not colour-only.
           n.data('groupShape', SHAPE_BY_GROUP[colorIndex % SHAPE_BY_GROUP.length])
+          n.removeData('heatSize')
+        } else if (heat[id] !== undefined) {
+          const level = heat[id]!
+          const { fill, ink } = heatFill(theme, level)
+          n.data('fillColor', fill)
+          n.data('inkColor', ink)
+          n.data('heatSize', Math.round(30 + 16 * level))
+          n.removeData('groupShape')
         } else {
+          n.removeData('heatSize')
           n.removeData('fillColor')
           n.removeData('inkColor')
           n.removeData('groupShape')

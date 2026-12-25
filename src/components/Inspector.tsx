@@ -6,6 +6,7 @@ import { analyzeCore, analyzeHard, analyzeMetrics, type InspectorSection } from 
 import { PropertyRow } from './PropertyRow'
 import { MatrixSection } from './MatrixSection'
 import { SelectionPanel } from './SelectionPanel'
+import { GraphScope } from './GraphScope'
 import { ChevronIcon } from './Icons'
 import { runQuickInput } from '../state/actions'
 import '../styles/panel.css'
@@ -175,6 +176,7 @@ export const Inspector = () => {
       </div>
 
       <div className="gz-scroll gz-wb-insp-body">
+        <GraphScope />
         {hasSelection && (
           <Section
             id="selection"

@@ -28,6 +28,7 @@ import { openSharedGraph } from './state/share'
 import { ChevronIcon } from './components/Icons'
 import { useAuth } from './auth/store'
 import { ConfirmLeave } from './components/ConfirmLeave'
+import { ScreenDeck } from './components/ScreenDeck'
 import './styles/shell.css'
 
 const useIsWide = () => {
@@ -150,6 +151,7 @@ const Editor = ({ arrival }: { arrival: Route }) => {
             <ErrorBoundary>
               <GraphCanvas />
             </ErrorBoundary>
+            <ScreenDeck />
             {!wide && (
               <button
                 type="button"
