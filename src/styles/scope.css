@@ -1,0 +1,346 @@
+/*
+ * The workbench's two lit parts: the inspector's display (GraphScope) and
+ * the deck of controls mounted on the screen (ScreenDeck).
+ *
+ * The display is the `gz-lcd` material from index.css: dark glass in both
+ * themes, so its own colours are fixed rather than taken from the chassis
+ * tokens.
+ */
+
+@layer components {
+  /* ---------------------------------------------------------------- */
+  /* The inspector's display                                           */
+  /* ---------------------------------------------------------------- */
+
+  .gz-wb-scope {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0.75rem 0.75rem 0.25rem;
+    padding: 0.75rem 0.875rem 0.6875rem;
+  }
+
+  .gz-wb-scope-name {
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.09);
+  }
+
+  .gz-wb-scope-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--gz-lcd-ink);
+  }
+
+  .gz-wb-scope-symbol {
+    margin-left: auto;
+    padding-left: 0.5rem;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--gz-lcd-signal);
+    text-shadow: 0 0 10px rgb(255 107 44 / 0.55);
+  }
+
+  .gz-wb-scope-note {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--gz-lcd-muted);
+  }
+
+  .gz-wb-scope-row {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: end;
+    column-gap: 0.5rem;
+  }
+
+  .gz-wb-scope-legend {
+    padding-bottom: 0.0625rem;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.625rem;
+    line-height: 1.2;
+    color: var(--gz-lcd-muted);
+  }
+
+  .gz-wb-scope-bars {
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    height: 4rem;
+  }
+
+  /* One degree: its count, a bar, and the degree beneath. */
+  .gz-wb-scope-bar {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    max-width: 2.25rem;
+    min-width: 0;
+    grid-template-rows: 0.75rem minmax(0, 1fr) 0.8125rem;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.5625rem;
+    line-height: 0.75rem;
+    text-align: center;
+    color: var(--gz-lcd-muted);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    outline-offset: 1px;
+  }
+
+  .gz-wb-scope-bar:disabled {
+    cursor: default;
+  }
+
+  .gz-wb-scope-count {
+    color: var(--gz-lcd-ink);
+    overflow: hidden;
+  }
+
+  .gz-wb-scope-fill {
+    display: block;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(180deg, #ff8a52, var(--gz-lcd-signal));
+    box-shadow: 0 0 10px rgb(255 107 44 / 0.35);
+    transform-origin: bottom;
+    transition:
+      transform 420ms var(--gz-spring-big),
+      filter 160ms var(--gz-snap);
+  }
+
+  .gz-wb-scope-bar:disabled .gz-wb-scope-fill {
+    box-shadow: none;
+  }
+
+  /* The floor every bar stands on, drawn even under an empty slot. */
+  .gz-wb-scope-degree {
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+    line-height: 0.8125rem;
+  }
+
+  .gz-wb-scope-bar:not(:disabled):hover .gz-wb-scope-fill {
+    filter: brightness(1.25);
+  }
+
+  .gz-wb-scope-bar:not(:disabled):hover .gz-wb-scope-degree,
+  .gz-wb-scope-bar[aria-pressed='true'] .gz-wb-scope-degree {
+    color: var(--gz-lcd-ink);
+  }
+
+  .gz-wb-scope-bar[aria-pressed='true'] .gz-wb-scope-fill {
+    background: #fff3ea;
+    box-shadow: 0 0 14px rgb(255 190 150 / 0.75);
+  }
+
+  .gz-wb-scope-spectrum {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 1.625rem;
+    overflow: visible;
+  }
+
+  .gz-wb-scope-axis {
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .gz-wb-scope-tick {
+    stroke: var(--gz-lcd-warm);
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 3px rgb(255 160 110 / 0.6));
+  }
+
+  .gz-wb-scope-ends {
+    display: flex;
+    grid-column: 2;
+    justify-content: space-between;
+    margin-top: 0.125rem;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.5625rem;
+    line-height: 1.2;
+    color: var(--gz-lcd-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The deck on the screen                                            */
+  /* ---------------------------------------------------------------- */
+
+  .gz-wb-deck {
+    --gz-heat: linear-gradient(90deg, #efe9df, #f1b48d, #cf440d, #8a2b06);
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    z-index: 20;
+    display: grid;
+    max-width: calc(100% - 1.5rem);
+    justify-items: start;
+    gap: 0.4375rem;
+    pointer-events: none;
+  }
+
+  /* Keep in step with DAY_HEAT / NIGHT_HEAT in canvas/theme.ts. */
+  .dark .gz-wb-deck {
+    --gz-heat: linear-gradient(90deg, #3f3d3a, #9a4a26, #ff6b2c, #ffd2b5);
+  }
+
+  .gz-wb-deck-strip {
+    display: flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.3125rem 0.375rem 0.3125rem 0.625rem;
+    border-radius: var(--gz-r-panel);
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+
+  .gz-wb-deck-switch {
+    white-space: nowrap;
+  }
+
+  .gz-wb-deck-switch:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .gz-wb-deck-rule {
+    align-self: stretch;
+    width: 1px;
+    margin: 0.125rem 0;
+    background: var(--gz-edge);
+    box-shadow: 1px 0 0 var(--gz-spec-soft);
+  }
+
+  .gz-wb-deck-lenses {
+    display: flex;
+    align-items: center;
+    gap: 0.1875rem;
+  }
+
+  .gz-wb-deck-legend {
+    margin-right: 0.3125rem;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    color: var(--gz-muted);
+  }
+
+  /* Lens keys: one of them stays down. */
+  .gz-wb-deck-key {
+    padding: 0.25rem 0.5625rem 0.3125rem;
+    border: 1px solid var(--gz-key-edge);
+    border-radius: var(--gz-r-key);
+    background-image: linear-gradient(180deg, var(--gz-key-top), var(--gz-key-bottom));
+    box-shadow: var(--gz-raise-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--gz-muted);
+    transition:
+      transform 180ms var(--gz-spring),
+      box-shadow 180ms var(--gz-snap),
+      color 180ms var(--gz-snap);
+  }
+
+  .gz-wb-deck-key:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--gz-raise-1-hover);
+    color: var(--gz-text);
+  }
+
+  .gz-wb-deck-key:active,
+  .gz-wb-deck-key[aria-checked='true'] {
+    transform: translateY(1px);
+    background-image: none;
+    background-color: var(--gz-well);
+    box-shadow: var(--gz-press);
+    color: var(--gz-accent-text);
+  }
+
+  .gz-wb-deck-key:active {
+    transition-duration: 70ms;
+    transition-timing-function: var(--gz-travel);
+  }
+
+  /* The scale: least, the ramp, greatest, and what the number means. */
+  .gz-wb-deck-scale {
+    display: flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--gz-r-key);
+    background: color-mix(in oklab, var(--gz-canvas) 86%, transparent);
+    font-size: 0.75rem;
+    color: var(--gz-muted);
+    animation: gz-fade-up 320ms var(--gz-spring-big) backwards;
+  }
+
+  .gz-wb-deck-scale[data-paused] .gz-wb-deck-ramp {
+    filter: saturate(0.15);
+    opacity: 0.6;
+  }
+
+  .gz-wb-deck-end {
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    color: var(--gz-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gz-wb-deck-ramp {
+    width: 5.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--gz-heat);
+    box-shadow: var(--gz-sink);
+  }
+
+  .gz-wb-deck-meaning {
+    margin-left: 0.25rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* The "Properties" key sits at the screen's lower right. */
+    .gz-wb-deck {
+      bottom: 3.5rem;
+    }
+
+    /* The drawing has little room here: the scale keeps its ends and its
+       ramp, and the sentence is left to the lens key's title. */
+    .gz-wb-deck-meaning {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gz-wb-scope-fill,
+    .gz-wb-deck-key {
+      transition: none;
+    }
+
+    .gz-wb-deck-scale {
+      animation: none;
+    }
+  }
+}

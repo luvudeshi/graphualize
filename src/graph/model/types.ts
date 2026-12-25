@@ -107,6 +107,8 @@ export interface HighlightRequest {
   colors?: Record<VertexId, number>
   /** Vertex -> small badge string (distances, indegrees, orders...). */
   badges?: Record<VertexId, string>
+  /** Vertex -> 0..1, its place on a lens's scale from least to greatest. */
+  heat?: Record<VertexId, number>
   /** Vertices/edges that should be visually de-emphasised. */
   dimOthers?: boolean
   caption?: string

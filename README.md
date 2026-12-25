@@ -19,15 +19,24 @@ Create  →  Inspect  →  Understand  →  Manipulate
 
 ## Screenshots
 
-The home page. The demo panel is the real analysis library running on a real graph,
-not a picture of one, with a note on the drawing naming what each property
-found:
+The home page. The graph on the display is live: it is held in shape by
+springs and can be dragged about, and the readings beside it come from the
+same analysis code as the workbench:
 
 ![The Graphualize home page](docs/screenshot-home.jpg)
 
 The workbench, with the Petersen graph and the live inspector:
 
 ![The editor with the Petersen graph and the live inspector](docs/screenshot-editor.jpg)
+
+A betweenness lens on a random graph, with the springs on. The darkest
+vertices are the ones most shortest paths run through:
+
+![A random graph coloured and sized by betweenness, with springs switched on](docs/screenshot-lens.jpg)
+
+A challenge on the screen, with a lamp for each condition:
+
+![The challenge card over the workbench, listing three conditions](docs/screenshot-challenge.jpg)
 
 Clicking **Bipartite: No** draws the odd cycle that proves it and dims
 everything else, here in dark mode:
@@ -82,9 +91,9 @@ build alone run on Node 20.19, but the unit tests' jsdom does not.
 | `npm run build` | Type-check the project and build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run build:single` | Build `Graphualize.html`, one self-contained file that runs from `file://` |
-| `npm test` | Vitest unit and component tests (1,208 tests) |
+| `npm test` | Vitest unit and component tests (1,405 tests) |
 | `npm run test:watch` | Vitest in watch mode |
-| `npm run test:e2e` | Playwright end-to-end tests against a production build (34 tests) |
+| `npm run test:e2e` | Playwright end-to-end tests against a production build (37 tests) |
 | `npm run typecheck` | `tsc` over the app, the tests and the e2e suite |
 | `npm run lint` | oxlint |
 | `npm run verify` | lint, build, unit tests and the auth config check in one go |
@@ -119,10 +128,14 @@ odd-degree vertices, or a realising shortest path on the canvas.
 ## The home page
 
 `/` is a real front door rather than a splash screen: it explains what the tool
-does, then demonstrates it. The hero carries a small quick-start unit: a
-display, a dial and six keys, one for each graph it can open; resting on a key
-(or turning the dial) draws that graph on the display first. Under it the demo
-panel is live: it runs the same analysis library as the workbench, cycles
+does, then demonstrates it. Under the name, the hero is one instrument across
+the page: a wide display with a graph on it, held in shape by springs. Pick a
+vertex up and the rest follows; let go and it settles. Beside it are the
+readings the workbench gives for that graph (its name when it has one, order,
+size, chromatic number, girth, diameter, bipartite, planar), computed by the
+same code. Eight keys and a dial put another graph on the display, the two
+random ones roll again on a second press, and one key opens whatever is showing
+in the workbench. Under it the demo panel is live: it runs the same analysis library as the workbench, cycles
 through five properties and draws the witness for each one, with a note on the
 drawing naming it ("the triangle ABC, of odd length", "a
 bridge", "cut vertex", a bracket for the diameter). Drag a vertex and the notes
@@ -138,11 +151,48 @@ drawn with a proper edge colouring found by an exact search: four inks, and a
 dotted line as a fifth where four cannot do (K5, the bridges of Königsberg).
 Tests check every colouring.
 
-Every route into the product is one click: **Start drawing**, a quick-start that
-opens the workbench with `K5`, `C8`, the Petersen graph, `K3,3`, `Q4` or
-`G(20,0.2)` already drawn, or any of the figures. If you have a graph in
+Every route into the product is one click: **Start drawing**, the stage's
+**Open in the workbench** key with the Petersen graph, `K5`, `K3,3`, `C8`,
+`Q4`, `W7`, `tree(12)` or `G(20,0.2)` already drawn, or any of the figures. If you have a graph in
 progress the primary button changes to **Continue "…"** instead of throwing it
 away. Signing in is optional, and nothing needs it.
+
+## On the screen
+
+Three things sit on the workbench itself rather than in a menu.
+
+**Lenses.** The keys at the screen's lower left colour and size every vertex by
+a measure: degree, eccentricity, closeness or betweenness. Each vertex carries
+its value, and a scale under the keys gives the least and greatest. A lens steps
+aside while a property or an algorithm is on show and comes back afterwards.
+Past 400 vertices it says the graph is too large instead of making you wait.
+
+**Springs.** The switch beside them makes every edge a spring and has every
+pair of vertices push apart. Drag one vertex and its neighbours come with it;
+the view frames the drawing once it has found its shape. A whole settling is one
+undo step. Off by default, and unavailable above 260 vertices.
+
+**The display.** At the top of the inspector, a dark display names the graph
+when it has a name: complete, cycle, path, star, wheel, complete bipartite,
+hypercube, prism, ladder, grid, Möbius ladder, and the Petersen, Heawood,
+Grötzsch, dodecahedron, icosahedron and octahedron graphs among others. The
+name comes from an isomorphism check against the real thing, so it holds however
+the graph was drawn, and the check gives up silently rather than guess when it
+runs out of budget. Under the name are a degree histogram, where each bar is a
+key that shows those vertices on the screen, and the adjacency eigenvalues as
+ticks on a line.
+
+## Challenges
+
+**Challenges** in the head (or **Help → Challenges**, or the command palette)
+opens sixteen drawing puzzles in three levels: "draw a tree with 7 vertices and
+exactly 4 leaves", "draw a graph that is not planar and has at most 9 edges".
+The one you pick sits on the screen as a card with a lamp for each condition,
+and each lamp lights the moment the drawing meets it. They are checked by the
+same analysis code as the inspector, so a lamp cannot disagree with the
+property list. Stuck, there is a hint. Progress is kept in this browser. Tests
+solve every challenge with a stored answer and check that the near misses (a
+path for the tree, K5 for the nine-edge puzzle) fall short.
 
 ## Getting around
 

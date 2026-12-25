@@ -740,6 +740,51 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* The display                                                         */
+  /* ------------------------------------------------------------------ */
+
+  /*
+   * A lit display set into the chassis: dark glass by day and by night, read
+   * in off-white with the signal glowing on it. It is the one part that does
+   * not take the theme, so what is drawn on it uses the --gz-lcd-* inks.
+   */
+  .gz-lcd {
+    --gz-lcd-ink: #f1ede4;
+    --gz-lcd-muted: #aaa59b;
+    --gz-lcd-signal: #ff6b2c;
+    --gz-lcd-warm: #ffc29e;
+    --gz-lcd-cold: #94a0ac;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--gz-r-panel);
+    background: radial-gradient(130% 110% at 14% 0%, #2f2c29 0%, #191817 50%, #0e0d0c 100%);
+    box-shadow:
+      inset 0 2px 8px rgb(0 0 0 / 0.85),
+      inset 0 0 0 1px rgb(0 0 0 / 0.7),
+      0 1px 0 var(--gz-spec);
+    color: var(--gz-lcd-ink);
+    forced-color-adjust: none;
+  }
+
+  /* Room light across the glass. */
+  .gz-lcd::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      114deg,
+      rgb(255 255 255 / 0.09) 0%,
+      rgb(255 255 255 / 0.025) 30%,
+      transparent 30.3%
+    );
+    pointer-events: none;
+  }
+
+  .gz-lcd :focus-visible {
+    outline-color: var(--gz-lcd-warm);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Figure glyphs                                                       */
   /* ------------------------------------------------------------------ */
 

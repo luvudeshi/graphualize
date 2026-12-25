@@ -58,7 +58,7 @@ export const buildStylesheet = (
         'underlay-padding': 6,
         'underlay-opacity': 0,
         'transition-property':
-          'background-color, border-color, border-width, opacity, underlay-opacity',
+          'background-color, border-color, border-width, opacity, underlay-opacity, width, height',
         'transition-duration': transition,
         'overlay-opacity': 0,
         'z-index': 10,
@@ -103,6 +103,14 @@ export const buildStylesheet = (
         color: 'data(inkColor)',
         'border-color': theme.vertexBorder,
         'border-width': 1.5,
+      },
+    },
+    {
+      // A lens also sizes the vertex, so the scale is not carried by colour alone.
+      selector: 'node[heatSize]',
+      style: {
+        width: 'data(heatSize)',
+        height: 'data(heatSize)',
       },
     },
     {

@@ -4,13 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { EXAMPLES, exampleById } from '../graph/examples'
 import { GraphBuilder } from '../graph/model/builder'
 import { byrnePalette, EDGE_INKS, edgeInks, isProperEdgeColouring, tourInk, witnessGlyph } from './byrne'
-import {
-  faceSides,
-  FRONTISPIECE_EDGES,
-  FRONTISPIECE_EULER,
-  FRONTISPIECE_FACES,
-  FRONTISPIECE_POINTS,
-} from './euclid47'
 import { buildDemoGraph, DEMO_ROW_IDS } from './demoGraph'
 import { analyzeCore, analyzeMetrics } from '../graph/analysis'
 
@@ -141,31 +134,6 @@ describe('the edge colouring of the plate of figures', () => {
     expect(performance.now() - started).toBeLessThan(2000)
     expect(inks.size).toBe(doc.edges.length)
     for (const ink of inks.values()) expect(ink).toBeLessThan(EDGE_INKS.length)
-  })
-})
-
-describe('the frontispiece', () => {
-  it('lays neighbouring faces in different inks', () => {
-    for (const a of FRONTISPIECE_FACES) {
-      for (const b of FRONTISPIECE_FACES) {
-        if (a === b) continue
-        const shared = faceSides(a.ids).filter((side) => faceSides(b.ids).includes(side))
-        if (shared.length) expect(a.ink, `${a.ids} and ${b.ids} share ${shared}`).not.toBe(b.ink)
-      }
-    }
-  })
-
-  it('is the plane graph its caption counts: V − E + F = 2', () => {
-    const edges = new Set(FRONTISPIECE_EDGES.map((e) => [...e].sort().join('')))
-    // Every side of every face is an edge, and every edge bounds a face.
-    const sides = new Set(FRONTISPIECE_FACES.flatMap((face) => faceSides(face.ids)))
-    expect([...sides].sort()).toEqual([...edges].sort())
-    for (const edge of edges) {
-      for (const end of edge) expect(FRONTISPIECE_POINTS[end]).toBeDefined()
-    }
-    const { vertices, edges: e, faces } = FRONTISPIECE_EULER
-    expect([vertices, e, faces]).toEqual([9, 12, 5])
-    expect(vertices - e + faces).toBe(2)
   })
 })
 

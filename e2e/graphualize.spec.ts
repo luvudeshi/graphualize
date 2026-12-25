@@ -388,3 +388,42 @@ test('the layout collapses sensibly at tablet width', async ({ page }) => {
   await expect(page.getByTestId('graph-canvas')).toBeVisible()
   await expect(page.getByRole('button', { name: /^(Properties|Hide properties)$/ })).toBeVisible()
 })
+
+test('a lens is chosen on the screen and a named graph is recognised', async ({ page }) => {
+  await page.getByLabel('Quick graph command').fill('Petersen')
+  await page.getByLabel('Quick graph command').press('Enter')
+  await expect(page.getByRole('region', { name: 'Graph readout' })).toContainText('Petersen graph')
+
+  const lens = page.getByRole('radio', { name: 'Betweenness' })
+  await lens.click()
+  await expect(lens).toHaveAttribute('aria-checked', 'true')
+  await lens.click()
+  await expect(page.getByRole('radio', { name: 'Off' })).toHaveAttribute('aria-checked', 'true')
+})
+
+test('springs rearrange the drawing and undo takes it back in one step', async ({ page }) => {
+  await page.getByLabel('Quick graph command').fill('P6')
+  await page.getByLabel('Quick graph command').press('Enter')
+  const xs = () =>
+    page.evaluate(() =>
+      window.graphualize!.getState().doc.vertices.map((v) => Math.round(v.x)).join(','),
+    )
+  await expect.poll(async () => (await readState(page)).vertices.length).toBe(6)
+  const before = await xs()
+  await page.getByRole('switch', { name: 'Springs' }).click()
+  await expect.poll(xs, { timeout: 10_000 }).not.toBe(before)
+  await page.getByRole('switch', { name: 'Springs' }).click()
+  await page.getByRole('button', { name: /^Undo/ }).click()
+  await expect.poll(xs).toBe(before)
+})
+
+test('a challenge lights its lamps as the drawing meets each condition', async ({ page }) => {
+  await page.getByRole('button', { name: 'Help', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Challenges' }).click()
+  await page.getByRole('dialog', { name: 'Challenges' }).getByRole('button', { name: /Not flat, on nine edges/ }).click()
+  await expect(page.getByText('Draw a graph that is not planar and has at most 9 edges.')).toBeVisible()
+
+  await page.getByLabel('Quick graph command').fill('K3,3')
+  await page.getByLabel('Quick graph command').press('Enter')
+  await expect(page.getByText('Solved', { exact: true })).toBeVisible()
+})

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { MeasureId } from '../graph/properties/centrality'
 
 export type DialogKind =
   | 'generate'
@@ -11,6 +12,10 @@ export type DialogKind =
   | 'about'
   | 'save'
   | 'saveAs'
+  | 'challenges'
+
+/** A measure the screen can colour the vertices by. */
+export type LensId = MeasureId
 
 /**
  * Something about to replace the working graph: starting a new one, or opening
@@ -38,6 +43,15 @@ interface UiState {
   /** A share link the clipboard refused, shown for copying by hand. */
   shareLink: string | null
   showShareLink: (url: string | null) => void
+  /** The measure the vertices are coloured by, when one is switched on. */
+  lens: LensId | null
+  setLens: (lens: LensId | null) => void
+  /** True while the drawing is held in shape by live springs. */
+  springs: boolean
+  setSprings: (on: boolean) => void
+  /** The challenge on the screen's card, when one is being attempted. */
+  challengeId: string | null
+  setChallenge: (id: string | null) => void
 }
 
 export const useUi = create<UiState>((set) => ({
@@ -51,4 +65,10 @@ export const useUi = create<UiState>((set) => ({
   clearReplacement: () => set({ pendingReplacement: null }),
   shareLink: null,
   showShareLink: (url) => set({ shareLink: url }),
+  lens: null,
+  setLens: (lens) => set({ lens }),
+  springs: false,
+  setSprings: (springs) => set({ springs }),
+  challengeId: null,
+  setChallenge: (challengeId) => set({ challengeId }),
 }))

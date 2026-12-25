@@ -258,10 +258,12 @@
     display: flex;
     align-items: center;
     gap: 0.2em;
-    font-size: clamp(2.75rem, 1.4rem + 5.2vw, 5.25rem);
+    /* Sized from the column it stands in, so the name runs its full width. */
+    font-size: clamp(2.5rem, 14.1cqi, 10.25rem);
     font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.05em;
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
   }
 
   .gz-home-title .gz-home-mark {
@@ -296,19 +298,40 @@
     }
   }
 
-  /* Beside the title only once there is room for both. */
   @media (width >= 64rem) {
     .gz-home-hero {
-      grid-template-columns: minmax(0, 1fr) 27rem;
+      gap: 2.5rem;
+      padding-top: 3.25rem;
+    }
+  }
+
+  /* The name across the whole column; under it, what the tool is on the
+     left and the two ways in on the right. */
+  .gz-home-hero-copy {
+    display: grid;
+    gap: 1.25rem;
+    container-type: inline-size;
+  }
+
+  .gz-home-hero-side {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (width >= 56rem) {
+    .gz-home-hero-copy {
+      gap: 1.5rem;
+    }
+
+    .gz-home-hero-side {
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 3.5rem;
-      padding-top: 3.5rem;
+      gap: 3rem;
     }
   }
 
   .gz-home-lede {
-    max-width: 31rem;
-    margin-top: 1.375rem;
+    max-width: 38rem;
     color: var(--gz-muted);
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
     font-weight: 400;
@@ -322,7 +345,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 2rem;
   }
 
   /* The two keys of the hero, a size up from every other key on the page.
@@ -422,121 +444,12 @@
   }
 
   .gz-home-hero-unit {
-    display: flex;
-    justify-content: center;
-  }
-
-  @media (width >= 64rem) {
-    .gz-home-hero-unit {
-      justify-content: flex-end;
-    }
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* The quick-start unit                                              */
-  /* ---------------------------------------------------------------- */
-
-  /* A small instrument standing on the page: a display, a dial and six
-     keys in one moulded body. */
-  .gz-unit {
-    position: relative;
-    width: 100%;
-    max-width: 27rem;
-    padding: 0.75rem;
-    border-radius: 22px;
-    background-color: var(--gz-face);
-    background-image:
-      var(--gz-grain),
-      linear-gradient(180deg, var(--gz-face-hi), var(--gz-face) 60%, var(--gz-chassis));
-    box-shadow:
-      var(--gz-raise-2),
-      0 0 0 1px var(--gz-edge),
-      0 36px 60px -28px rgb(var(--gz-shade-rgb) / 0.45);
-  }
-
-  /* The display is dark glass by day and by night, so it carries its own
-     inks: the night set, whatever the page is wearing. */
-  .gz-unit-lcd {
-    --gz-home-paper: #171614;
-    --gz-home-ink: #ece8df;
-    --gz-home-muted: #bdb8ae;
-    --gz-home-red: #ff6b2c;
-    --gz-home-blue: #94a0ac;
-    --gz-home-yellow: #ffc29e;
-    --gz-home-yellow-line: #ffc29e;
-    position: relative;
-    overflow: hidden;
-    border-radius: 13px;
-    background: radial-gradient(130% 100% at 16% 0%, #2d2b28 0%, #181716 52%, #0f0e0d 100%);
-    box-shadow:
-      inset 0 2px 8px rgb(0 0 0 / 0.85),
-      inset 0 0 0 1px rgb(0 0 0 / 0.7),
-      0 1px 0 var(--gz-spec);
-    color: var(--gz-home-ink);
-    forced-color-adjust: none;
-  }
-
-  /* Room light across the glass. */
-  .gz-unit-lcd::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      114deg,
-      rgb(255 255 255 / 0.11) 0%,
-      rgb(255 255 255 / 0.03) 33%,
-      transparent 33.3%
-    );
-    pointer-events: none;
-  }
-
-  .gz-unit-lcd-stage {
-    display: flex;
-    height: clamp(10.5rem, 46vw, 13rem);
-    align-items: center;
-    justify-content: center;
-    padding: 0.875rem 1rem 0.25rem;
-    animation: gz-unit-draw 380ms var(--gz-spring-big) both;
-  }
-
-  .gz-unit-lcd-stage > svg {
-    width: auto;
-    max-width: 100%;
-    height: 100%;
-  }
-
-  .gz-unit-lcd-read {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.375rem 0.875rem 0.625rem;
-    color: var(--gz-home-muted);
-    font-family: var(--font-mono);
-    font-stretch: 85%;
-    font-size: 0.6875rem;
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-
-  .gz-unit-lcd-read > span:first-child {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  /* The reading itself is lit. */
-  .gz-unit-lcd-read > span:last-child {
-    color: var(--gz-home-red);
-    white-space: pre;
-  }
-
-  .gz-unit-deck {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.875rem;
-    margin-top: 0.75rem;
-    padding: 0 0.25rem 0.125rem 0.125rem;
-  }
+  /* ---------------------------------------------------------------- */
+  /* The stage's dial and keys (the stage itself is in stage.css)      */
+  /* ---------------------------------------------------------------- */
 
   /* The dial: a brushed cap in a ring of detents. The cap itself stays put
      under the light; only its pointer turns. */
@@ -636,16 +549,6 @@
     gap: 0.4375rem;
   }
 
-  /* "or open", printed on the body above the keys it explains. */
-  .gz-unit-legend {
-    grid-column: 1 / -1;
-    padding-left: 0.125rem;
-    font-family: var(--font-mono);
-    font-stretch: 85%;
-    font-size: 0.6875rem;
-    line-height: 1.2;
-  }
-
   .gz-unit-key {
     position: relative;
     display: flex;
@@ -705,10 +608,6 @@
   }
 
   @media (width < 24rem) {
-    .gz-unit-deck {
-      gap: 0.5rem;
-    }
-
     .gz-unit-dial {
       width: 3.75rem;
       height: 3.75rem;
@@ -723,61 +622,25 @@
     }
   }
 
-  /* The display's idle figure: Euclid I.47 as a plane graph, its faces laid
-     on one after another when the page loads. */
-  .gz-home-frontis-svg {
-    display: block;
-    overflow: visible;
-  }
-
-  .gz-home-face {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: gz-home-face 620ms var(--gz-spring-big) both;
-    animation-delay: calc(var(--gz-i, 0) * 110ms + 380ms);
-  }
-
-  .gz-home-face[data-ink='red'],
+  /* The fills of the small figures, by ink. */
   .gz-home-fill[data-ink='red'] {
     fill: var(--gz-home-red);
   }
 
-  .gz-home-face[data-ink='blue'],
   .gz-home-fill[data-ink='blue'] {
     fill: var(--gz-home-blue);
   }
 
-  .gz-home-face[data-ink='yellow'],
   .gz-home-fill[data-ink='yellow'] {
     fill: var(--gz-home-yellow);
   }
 
-  .gz-home-face[data-ink='ink'],
   .gz-home-fill[data-ink='ink'] {
     fill: var(--gz-home-ink);
   }
 
   .gz-home-fill[data-ink='faint'] {
     fill: var(--gz-home-hair);
-  }
-
-  .gz-home-construct {
-    stroke: var(--gz-home-paper);
-    stroke-width: 2;
-    stroke-dasharray: 0.5 6;
-    stroke-linecap: round;
-  }
-
-  .gz-home-frontis-edge {
-    stroke: var(--gz-home-ink);
-    stroke-width: 3;
-    stroke-linecap: round;
-  }
-
-  .gz-home-frontis-vertex {
-    fill: var(--gz-home-ink);
-    stroke: var(--gz-home-paper);
-    stroke-width: 3;
   }
 
   /* ---------------------------------------------------------------- */
@@ -1514,6 +1377,12 @@
     stroke-width: 1;
   }
 
+  /* A filled point that stands on lines keeps a ring of ink round it. */
+  .gz-home-ringed {
+    stroke: var(--gz-home-ink);
+    stroke-width: 1.5;
+  }
+
   .gz-home-stroke {
     stroke-width: 4;
     stroke-linecap: round;
@@ -1849,12 +1718,6 @@
     stroke-width: 1.75;
   }
 
-  /* On the quick-start unit's dark glass the points are ringed in the
-     glass, not the page's screen. */
-  .gz-unit-lcd .gz-thumb-vertex {
-    stroke: var(--gz-home-paper);
-  }
-
   /* ---------------------------------------------------------------- */
   /* Foot                                                              */
   /* ---------------------------------------------------------------- */
@@ -1905,30 +1768,6 @@
   }
 }
 
-/* A face of the idle figure being laid on. */
-@keyframes gz-home-face {
-  from {
-    opacity: 0;
-    transform: scale(0.82);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* A figure coming up on the quick-start unit's display. */
-@keyframes gz-unit-draw {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* A note being written on the demo's screen. */
 @keyframes gz-demo-notes-in {
   from {
@@ -1950,8 +1789,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gz-home-rise,
-  .gz-home-face,
-  .gz-unit-lcd-stage,
   .gz-demo-notes-in,
   .gz-demo-progress {
     animation: none;

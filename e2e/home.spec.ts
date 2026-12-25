@@ -57,8 +57,15 @@ test('the primary call to action opens the workbench', async ({ page }) => {
   expect(page.url()).toContain('#/graph')
 })
 
-test('a quick-start chip opens the workbench with that graph', async ({ page }) => {
+test('the stage shows a graph and opens it in the workbench', async ({ page }) => {
+  // A key puts its graph on the stage, with the readings the workbench gives.
   await page.getByRole('button', { name: 'K5', exact: true }).click()
+  const readout = page.locator('.gz-stage-read')
+  await expect(readout).toContainText('Complete graph')
+  await expect(readout.locator('dt', { hasText: 'edges' }).locator('xpath=following-sibling::dd[1]')).toHaveText('10')
+  await expect(page.locator('.gz-stage-node')).toHaveCount(5)
+
+  await page.getByRole('button', { name: 'Open K5 in the workbench' }).click()
   await expect(page.getByTestId('graph-canvas')).toBeVisible()
   await expect
     .poll(async () => page.evaluate(() => window.graphualize?.getState().doc.edges.length))
@@ -86,6 +93,7 @@ test('signed out, the home page offers sign-in rather than a saved list', async 
   await page.goto('/#/')
   // Nothing is configured in this build, so there is no account UI at all and
   // therefore nothing about saving either.
-  await expect(page.getByText('Your graphs')).toHaveCount(0)
+  // Exact, so the feature list's sentence about “your graphs” is not counted.
+  await expect(page.getByText('Your graphs', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /continue with google/i })).toHaveCount(0)
 })
