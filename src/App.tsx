@@ -29,6 +29,8 @@ import { ChevronIcon } from './components/Icons'
 import { useAuth } from './auth/store'
 import { ConfirmLeave } from './components/ConfirmLeave'
 import { ScreenDeck } from './components/ScreenDeck'
+import { ChallengeCard } from './components/ChallengeCard'
+import { ChallengesDialog } from './components/ChallengesDialog'
 import './styles/shell.css'
 
 const useIsWide = () => {
@@ -60,6 +62,7 @@ const Dialogs = () => {
       <SaveDialog />
       <Toaster />
       <ShareLinkDialog />
+      <ChallengesDialog />
       <AboutDialog open={dialog === 'about'} />
       <ShortcutsDialog
         open={dialog === 'shortcuts' || shortcutsOpen}
@@ -152,6 +155,7 @@ const Editor = ({ arrival }: { arrival: Route }) => {
               <GraphCanvas />
             </ErrorBoundary>
             <ScreenDeck />
+            <ChallengeCard />
             {!wide && (
               <button
                 type="button"

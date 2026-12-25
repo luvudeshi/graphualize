@@ -141,8 +141,44 @@ describe('HomePage', () => {
   it('carries a graph command into the workbench', async () => {
     const user = userEvent.setup()
     render(<HomePage />)
+    // A key puts its graph on the stage; the stage's own key opens it.
     await user.click(screen.getByRole('button', { name: 'K3,3' }))
+    expect(window.location.hash).not.toContain('graph')
+    await user.click(screen.getByRole('button', { name: 'Open K3,3 in the workbench' }))
     expect(window.location.hash).toBe('#/graph?g=K3%2C3')
+  })
+
+  it('reads out the graph on the stage with the workbench’s own analysis', async () => {
+    const user = userEvent.setup()
+    render(<HomePage />)
+    const reading = (label: string) =>
+      screen.getByText(label, { selector: 'dt' }).nextElementSibling?.textContent
+    // It opens on the Petersen graph.
+    expect(screen.getByText('Petersen graph', { selector: '.gz-stage-name span' })).toBeInTheDocument()
+    expect([reading('vertices'), reading('edges'), reading('girth')]).toEqual(['10', '15', '5'])
+    expect([reading('chromatic number'), reading('planar')]).toEqual(['3', 'no'])
+
+    await user.click(screen.getByRole('button', { name: 'K3,3' }))
+    expect(screen.getByRole('button', { name: 'K3,3' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Complete bipartite graph')).toBeInTheDocument()
+    expect([reading('bipartite'), reading('planar'), reading('edges')]).toEqual(['yes', 'no', '9'])
+
+    await user.click(screen.getByRole('button', { name: 'Show the next graph' }))
+    expect(screen.getByRole('button', { name: 'C8' })).toHaveAttribute('aria-pressed', 'true')
+    expect(reading('girth')).toBe('8')
+  })
+
+  it('rolls a new random graph when its key is pressed again', async () => {
+    const user = userEvent.setup()
+    render(<HomePage />)
+    const edges = () => screen.getByText('edges', { selector: 'dt' }).nextElementSibling?.textContent
+    await user.click(screen.getByRole('button', { name: 'G(20,0.2)' }))
+    const seen = new Set([edges()])
+    for (let i = 0; i < 6; i++) {
+      await user.click(screen.getByRole('button', { name: 'G(20,0.2)' }))
+      seen.add(edges())
+    }
+    expect(seen.size).toBeGreaterThan(1)
   })
 
   it('offers to continue an existing session rather than starting over', () => {
@@ -228,7 +264,7 @@ describe('HomePage', () => {
     // --gz-faint is below WCAG AA contrast as text; it is for decoration only.
     const counts = [...container.querySelectorAll('#examples .gz-num')]
     expect(counts).toHaveLength(EXAMPLES.length)
-    for (const text of [screen.getByText('or open'), ...counts]) {
+    for (const text of counts) {
       expect(text.className).toContain('text-[var(--gz-muted)]')
       expect(text.className).not.toContain('--gz-faint')
     }

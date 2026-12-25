@@ -7,7 +7,7 @@ import { HeroDemo } from './HeroDemo'
 import { SavedGraphs } from './SavedGraphs'
 import { FeatureGrid } from './FeatureGrid'
 import { ExampleGallery } from './ExampleGallery'
-import { QuickUnit } from './QuickUnit'
+import { HeroStage } from './HeroStage'
 import { AccountMenu, AuthErrorNotice } from '../auth/AccountMenu'
 import './home.css'
 
@@ -118,34 +118,36 @@ export const HomePage = () => {
       </header>
 
       <main>
-        {/* The name beside the quick-start unit, set so that the live demo
-            rises into the first screen. */}
+        {/* The name, what the tool is and the two ways in; then the stage, an
+            instrument with a graph alive on its display. */}
         <section className="gz-home-wrap gz-home-hero">
           <div className="gz-home-hero-copy">
             <h1 ref={titleRef} className="gz-home-title gz-home-rise" style={rise(0)}>
               <BrandMark />
               Graphualize
             </h1>
-            <p className="gz-home-lede gz-home-rise" style={rise(70)}>
-              A free graph theory workbench that runs in your browser. Draw a graph, watch its
-              properties update as you edit, and click any property to see the vertices and
-              edges behind it.
-            </p>
+            <div className="gz-home-hero-side">
+              <p className="gz-home-lede gz-home-rise" style={rise(70)}>
+                A free graph theory workbench that runs in your browser. Draw a graph, watch its
+                properties update as you edit, and click any property to see the vertices and
+                edges behind it.
+              </p>
 
-            <div className="gz-home-actions gz-home-rise" style={rise(140)}>
-              <button type="button" className="gz-home-start" onClick={() => openEditor()}>
-                <span className="max-w-[16rem] truncate">
-                  {hasSession ? `Continue “${savedName}”` : 'Start drawing'}
-                </span>
-              </button>
-              <button type="button" className="gz-home-browse" onClick={scrollToExamples}>
-                Browse examples
-              </button>
+              <div className="gz-home-actions gz-home-rise" style={rise(140)}>
+                <button type="button" className="gz-home-start" onClick={() => openEditor()}>
+                  <span className="max-w-[16rem] truncate">
+                    {hasSession ? `Continue “${savedName}”` : 'Start drawing'}
+                  </span>
+                </button>
+                <button type="button" className="gz-home-browse" onClick={scrollToExamples}>
+                  Browse examples
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="gz-home-hero-unit gz-home-rise" style={rise(210)}>
-            <QuickUnit />
+            <HeroStage />
           </div>
         </section>
 

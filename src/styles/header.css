@@ -690,3 +690,19 @@
 .gz-wb-account-sheet.gz-anim-pop {
   transform-origin: calc(100% - 1.25rem) 0;
 }
+
+@layer components {
+  /* The way into the puzzles, beside Save. Dropped where the head is short
+     of room; Help and the command palette still reach it. */
+  .gz-btn.gz-wb-challenges {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 63.99rem) {
+    .gz-btn.gz-wb-challenges {
+      display: none;
+    }
+  }
+}

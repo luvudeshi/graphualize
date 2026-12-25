@@ -1,0 +1,350 @@
+/*
+ * The hero's stage: one moulded body across the page, with a wide display
+ * (the `gz-lcd` material) and a deck of keys under it. The dial and the
+ * graph keys are the `gz-unit-*` parts from home.css.
+ *
+ * What is drawn on the display uses the display's own inks, so it looks the
+ * same by day and by night.
+ */
+
+@layer components {
+  .gz-stage {
+    position: relative;
+    padding: 0.75rem;
+    border-radius: 26px;
+    background-color: var(--gz-face);
+    background-image:
+      var(--gz-grain),
+      linear-gradient(180deg, var(--gz-face-hi), var(--gz-face) 55%, var(--gz-chassis));
+    box-shadow:
+      var(--gz-raise-2),
+      0 0 0 1px var(--gz-edge),
+      0 50px 80px -36px rgb(var(--gz-shade-rgb) / 0.55);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The display                                                       */
+  /* ---------------------------------------------------------------- */
+
+  .gz-stage-lcd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 17px;
+  }
+
+  /* A faint graticule on the glass, and the lamp's glow behind the figure. */
+  .gz-stage-screen {
+    position: relative;
+    height: clamp(17rem, 62vw, 21rem);
+    background-image:
+      radial-gradient(60% 70% at 50% 50%, rgb(255 107 44 / 0.1), transparent 70%),
+      radial-gradient(circle, rgb(255 255 255 / 0.07) 0.75px, transparent 1.25px);
+    background-size:
+      auto,
+      22px 22px;
+    background-position:
+      0 0,
+      11px 11px;
+  }
+
+  .gz-stage-figure {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .gz-stage-edge {
+    stroke: rgb(241 237 228 / 0.46);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    transition:
+      stroke 160ms var(--gz-snap),
+      stroke-width 160ms var(--gz-snap),
+      opacity 160ms var(--gz-snap);
+  }
+
+  .gz-stage-figure[data-lit] .gz-stage-edge {
+    opacity: 0.45;
+  }
+
+  .gz-stage-figure[data-lit] .gz-stage-edge[data-hot] {
+    stroke: var(--gz-lcd-signal);
+    stroke-width: 2.25;
+    opacity: 1;
+  }
+
+  .gz-stage-node {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .gz-stage-node:active {
+    cursor: grabbing;
+  }
+
+  /* The halo is also the target, so a vertex is easy to pick up. */
+  .gz-stage-glow {
+    fill: var(--gz-fill);
+    opacity: 0.14;
+    transition: opacity 200ms var(--gz-snap);
+  }
+
+  .gz-stage-dot {
+    fill: var(--gz-fill);
+    stroke: #100f0e;
+    stroke-width: 1.5;
+    transition: stroke 160ms var(--gz-snap);
+  }
+
+  .gz-stage-node[data-near] .gz-stage-glow {
+    opacity: 0.3;
+  }
+
+  .gz-stage-node[data-hot] .gz-stage-glow {
+    opacity: 0.46;
+  }
+
+  .gz-stage-node[data-hot] .gz-stage-dot,
+  .gz-stage-node[data-near] .gz-stage-dot {
+    stroke: var(--gz-lcd-ink);
+  }
+
+  /* On a small display the vertices are drawn a size down. */
+  @media (width < 40rem) {
+    .gz-stage-glow {
+      transform: scale(0.62);
+    }
+
+    .gz-stage-dot {
+      transform: scale(0.78);
+    }
+  }
+
+  .gz-stage-hint {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 1rem;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    color: var(--gz-lcd-muted);
+    pointer-events: none;
+  }
+
+  /* The readings: a second pane of the same glass. */
+  .gz-stage-read {
+    position: relative;
+    padding: 0.875rem 1.125rem 1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(0 0 0 / 0.22);
+  }
+
+  .gz-stage-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.625rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    animation: gz-fade-up 420ms var(--gz-spring-big) backwards;
+  }
+
+  .gz-stage-symbol {
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--gz-lcd-signal);
+    text-shadow: 0 0 12px rgb(255 107 44 / 0.6);
+  }
+
+  .gz-stage-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.25rem;
+    margin-top: 0.625rem;
+  }
+
+  .gz-stage-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3125rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    animation: gz-fade-up 420ms var(--gz-spring-big) backwards;
+    animation-delay: calc(60ms + var(--gz-i, 0) * 45ms);
+  }
+
+  .gz-stage-row dt {
+    color: var(--gz-lcd-muted);
+  }
+
+  .gz-stage-row dd {
+    color: var(--gz-lcd-ink);
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The first two readings are the graph's size, set as the lit pair. */
+  .gz-stage-row:nth-child(-n + 2) dd {
+    color: var(--gz-lcd-warm);
+  }
+
+  @media (width >= 56rem) {
+    .gz-stage-lcd {
+      grid-template-columns: minmax(0, 1fr) 17.5rem;
+    }
+
+    .gz-stage-screen {
+      height: clamp(19rem, 29vw, 24rem);
+    }
+
+    .gz-stage-read {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.5rem 1.5rem 1.5rem 1.375rem;
+      border-top: 0;
+      border-left: 1px solid rgb(255 255 255 / 0.08);
+    }
+
+    .gz-stage-name {
+      display: block;
+      font-size: 1.625rem;
+      line-height: 1.1;
+    }
+
+    .gz-stage-symbol {
+      display: block;
+      margin-top: 0.375rem;
+      font-size: 1rem;
+    }
+
+    .gz-stage-rows {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 1.125rem;
+    }
+
+    .gz-stage-row {
+      padding: 0.4375rem 0;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The deck                                                          */
+  /* ---------------------------------------------------------------- */
+
+  .gz-stage-deck {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 0.875rem;
+    margin-top: 0.75rem;
+    padding: 0 0.25rem 0.125rem 0.125rem;
+  }
+
+  .gz-stage-keys {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4375rem;
+  }
+
+  /* The key of the graph on show stays down, its lamp lit. */
+  .gz-stage .gz-stage-key[aria-pressed='true'] {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 3px rgb(var(--gz-shade-rgb) / 0.3),
+      0 0 0 color-mix(in oklab, var(--gz-key-bottom) 80%, black);
+    color: var(--gz-accent-text);
+  }
+
+  /* The stage's own way in: a dark key, so the page keeps one orange one. */
+  .gz-stage-open {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    height: 2.875rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.375rem;
+    border-radius: 10px;
+    background-color: #2a2927;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 60%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 0 0 1px #121110,
+      0 3px 0 #121110,
+      0 10px 18px -8px rgb(var(--gz-shade-rgb) / 0.6);
+    color: #f1ede4;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition:
+      transform 180ms var(--gz-spring),
+      box-shadow 180ms var(--gz-snap),
+      filter 180ms var(--gz-snap);
+  }
+
+  .gz-stage-open:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.18);
+  }
+
+  .gz-stage-open:active {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 2px 4px rgb(0 0 0 / 0.5),
+      0 0 0 1px #121110,
+      0 0 0 #121110;
+    transition-duration: 70ms;
+    transition-timing-function: var(--gz-travel);
+  }
+
+  @media (width >= 56rem) {
+    .gz-stage {
+      padding: 0.875rem;
+    }
+
+    .gz-stage-deck {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 1.125rem;
+      margin-top: 0.875rem;
+      padding: 0 0.375rem 0.125rem 0.25rem;
+    }
+
+    .gz-stage-keys {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .gz-stage .gz-stage-key {
+      min-height: 2.875rem;
+      font-size: 0.8125rem;
+    }
+
+    .gz-stage-open {
+      grid-column: auto;
+      height: 2.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gz-stage-name,
+    .gz-stage-row {
+      animation: none;
+    }
+  }
+}

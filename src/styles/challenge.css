@@ -1,0 +1,555 @@
+/*
+ * Challenges: the card that floats at the top of the screen while a drawing
+ * puzzle is being attempted, and the list of puzzles in its dialog.
+ *
+ * The card floats over the instrument, so it is glass. Glass lets the dot
+ * matrix through, so the one dense thing on it — the conditions — sits in a
+ * well, each with its own lamp. A bank of the same lamps in the head repeats
+ * them small, and is all that is left when the card is folded to a strip.
+ * Orange means live, as everywhere: a lamp lights when its condition holds,
+ * and the whole card lights its rim when they all do.
+ *
+ * Every class is prefixed `gz-wb-ch-` and every colour is a token, so the
+ * dark chassis needs no rules of its own. Motion is transform and opacity.
+ */
+
+@layer components {
+  /* ---------------------------------------------------------------- */
+  /* Where the card sits                                               */
+  /* ---------------------------------------------------------------- */
+
+  /* The whole screen, untouchable: only the card itself takes the pointer,
+     so the drawing beside and below it stays reachable. */
+  .gz-wb-ch-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: flex-start;
+    /* In the screen's upper right, clear of a drawing set in the middle. */
+    justify-content: flex-end;
+    padding: 0.75rem;
+    pointer-events: none;
+  }
+
+  /* The seat carries the arrival; the card inside it is free to move again
+     when it is solved. */
+  .gz-wb-ch-seat {
+    position: relative;
+    display: flex;
+    width: 100%;
+    max-width: 26rem;
+    max-height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    pointer-events: auto;
+  }
+
+  .gz-wb-ch-seat[data-min='true'] {
+    width: auto;
+    max-width: min(26rem, 100%);
+  }
+
+  .gz-wb-ch {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.625rem;
+    overflow-y: auto;
+    padding: 0.75rem 0.75rem 0.6875rem 0.875rem;
+    color: var(--gz-text);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    transition: box-shadow 260ms var(--gz-snap);
+  }
+
+  .gz-wb-ch[data-min='true'] {
+    padding: 0.375rem 0.375rem 0.375rem 0.625rem;
+  }
+
+  /* Solved: the rim lights, and the card gives one small spring. */
+  .gz-wb-ch[data-solved='true'] {
+    box-shadow:
+      var(--gz-raise-3),
+      0 0 0 1px color-mix(in oklab, var(--gz-signal) 70%, transparent),
+      0 0 22px -2px color-mix(in oklab, var(--gz-signal) 45%, transparent);
+    animation: gz-wb-ch-bump 560ms var(--gz-spring-big);
+  }
+
+  /* A ring let go from the rim as the last lamp lights. */
+  .gz-wb-ch-ping {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--gz-signal);
+    border-radius: var(--gz-r-panel);
+    opacity: 0;
+    pointer-events: none;
+    animation: gz-wb-ch-ping 720ms var(--gz-snap);
+    forced-color-adjust: none;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Head: lamp bank, title, the two small keys                        */
+  /* ---------------------------------------------------------------- */
+
+  .gz-wb-ch-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .gz-wb-ch-heading {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .gz-wb-ch-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* Folded, the strip is one line whatever the title: it is cut short
+     rather than wrapped. */
+  .gz-wb-ch[data-min='true'] .gz-wb-ch-title {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Printed under the title: which level, which one of how many. */
+  .gz-wb-ch-legend {
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    text-transform: lowercase;
+    color: var(--gz-muted);
+  }
+
+  /* The lamp bank: one lamp per condition in a small tray, with the count
+     read off beside it. */
+  .gz-wb-ch-bank {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.3125rem;
+    padding: 0.3125rem 0.4375rem;
+    border-radius: 999px;
+    background-color: var(--gz-well);
+    box-shadow: var(--gz-sink);
+  }
+
+  .gz-wb-ch-count {
+    margin-left: 0.125rem;
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--gz-muted);
+  }
+
+  .gz-wb-ch[data-solved='true'] .gz-wb-ch-count {
+    color: var(--gz-accent-text);
+  }
+
+  /* When the last one lights they flash along the bank in turn. */
+  .gz-wb-ch[data-solved='true'] .gz-wb-ch-bank .gz-led {
+    animation: gz-wb-ch-flash 520ms var(--gz-spring) backwards;
+    animation-delay: calc(var(--gz-i, 0) * 70ms + 60ms);
+  }
+
+  .gz-wb-ch-tools {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.125rem;
+    align-self: flex-start;
+  }
+
+  .gz-wb-ch[data-min='true'] .gz-wb-ch-tools {
+    align-self: center;
+  }
+
+  /* A small square key holding only an icon. */
+  .gz-wb-ch .gz-wb-ch-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    color: var(--gz-muted);
+  }
+
+  .gz-wb-ch .gz-wb-ch-icon:hover:not(:disabled) {
+    color: var(--gz-text);
+  }
+
+  .gz-wb-ch-icon[data-turn='back'] svg {
+    transform: rotate(180deg);
+  }
+
+  .gz-wb-ch-icon[data-turn='down'] svg {
+    transform: rotate(90deg);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Body: the goal, the conditions, the hint                          */
+  /* ---------------------------------------------------------------- */
+
+  .gz-wb-ch-goal {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* Why nothing can light: the graph is directed, or not simple. */
+  .gz-wb-ch-problem {
+    color: var(--gz-accent-text);
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* The conditions are a readout, so they are sunk. */
+  .gz-wb-ch-conds {
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem;
+    padding: 0.3125rem;
+    border-radius: var(--gz-r-key);
+    background-color: var(--gz-well);
+    box-shadow: var(--gz-sink);
+  }
+
+  .gz-wb-ch-cond {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5625rem;
+    padding: 0.25rem 0.4375rem;
+    border-radius: calc(var(--gz-r-key) - 3px);
+    color: var(--gz-muted);
+    line-height: 1.4;
+    transition:
+      color 200ms var(--gz-snap),
+      background-color 200ms var(--gz-snap);
+  }
+
+  /* The lamp sits on the first line of its label, however many lines the
+     label runs to. */
+  .gz-wb-ch-cond .gz-led {
+    position: relative;
+    top: -0.0625rem;
+    transition:
+      background-color 200ms var(--gz-snap),
+      box-shadow 200ms var(--gz-snap),
+      transform 320ms var(--gz-spring);
+  }
+
+  .gz-wb-ch-cond[data-met='true'] {
+    background-color: color-mix(in oklab, var(--gz-signal) 9%, transparent);
+    color: var(--gz-text);
+  }
+
+  .gz-wb-ch-cond[data-met='true'] .gz-led {
+    transform: scale(1.15);
+  }
+
+  .gz-wb-ch-hint {
+    padding-left: 0.625rem;
+    border-left: 2px solid var(--gz-signal);
+    color: var(--gz-text);
+    line-height: 1.5;
+    text-wrap: pretty;
+    animation: gz-fade-up 280ms var(--gz-spring-big) backwards;
+  }
+
+  /* "Solved", arriving with a spring where the hint would be. */
+  .gz-wb-ch-solved {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    transform-origin: 0 50%;
+    animation: gz-wb-ch-land 460ms var(--gz-spring) backwards;
+    animation-delay: 120ms;
+  }
+
+  .gz-wb-ch-solved strong {
+    color: var(--gz-accent-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .gz-wb-ch-solved span {
+    color: var(--gz-muted);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Sill: the keys                                                    */
+  /* ---------------------------------------------------------------- */
+
+  .gz-wb-ch-sill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .gz-wb-ch-sill-end {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .gz-wb-ch .gz-wb-ch-key {
+    min-height: 1.75rem;
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.78125rem;
+  }
+
+  /* Fingers need more to land on than a pointer does. */
+  @media (pointer: coarse) {
+    .gz-wb-ch .gz-wb-ch-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+
+    .gz-wb-ch .gz-wb-ch-key {
+      min-height: 2.25rem;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The list of challenges, in its dialog                             */
+  /* ---------------------------------------------------------------- */
+
+  /* How far through the whole set: a long lamp bank and the count. */
+  .gz-wb-ch-tally {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 0.75rem;
+    margin-bottom: 1.125rem;
+  }
+
+  .gz-wb-ch-tally-text {
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gz-wb-ch-level + .gz-wb-ch-level {
+    margin-top: 1.125rem;
+  }
+
+  /* A level's name: a lowercase mono legend in the signal colour, with an
+     engraved groove running off to the count at its right. */
+  .gz-wb-ch-level-name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 0.5rem;
+    color: var(--gz-accent-text);
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    text-transform: lowercase;
+  }
+
+  .gz-wb-ch-level-name::after {
+    content: '';
+    order: 1;
+    flex: 1 1 auto;
+    height: 2px;
+    background: linear-gradient(
+      var(--gz-wb-groove, rgb(var(--gz-shade-rgb) / 0.2)) 0 50%,
+      var(--gz-spec-soft) 50% 100%
+    );
+  }
+
+  .gz-wb-ch-level-count {
+    order: 2;
+    color: var(--gz-muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gz-wb-ch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.375rem;
+    border-radius: var(--gz-r-panel);
+    background-color: var(--gz-well);
+    box-shadow: var(--gz-sink);
+  }
+
+  /* One challenge: its lamp, its name over its goal, and whether it is
+     solved. The whole row is the key. */
+  .gz-wb-ch-row {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+    border-radius: calc(var(--gz-r-key) - 1px);
+    text-align: left;
+    color: var(--gz-text);
+    cursor: pointer;
+    transition:
+      transform 180ms var(--gz-spring),
+      background-color 120ms var(--gz-snap),
+      box-shadow 120ms var(--gz-snap);
+  }
+
+  .gz-wb-ch-row .gz-led {
+    position: relative;
+    top: -0.0625rem;
+  }
+
+  .gz-wb-ch-row:hover {
+    background-color: color-mix(in oklab, var(--gz-ink) 7%, transparent);
+  }
+
+  .gz-wb-ch-row:active {
+    transform: scale(0.99);
+    transition-duration: 70ms;
+    transition-timing-function: var(--gz-travel);
+  }
+
+  /* The one on the card now stands proud of the well. */
+  .gz-wb-ch-row[aria-current='true'] {
+    background-color: var(--gz-accent-soft);
+    box-shadow: var(--gz-raise-1);
+  }
+
+  .gz-wb-ch-row-text {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.0625rem;
+  }
+
+  .gz-wb-ch-row-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .gz-wb-ch-row-goal {
+    color: var(--gz-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .gz-wb-ch-row-state {
+    flex-shrink: 0;
+    color: var(--gz-accent-text);
+    font-family: var(--font-mono);
+    font-stretch: 85%;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+  }
+}
+
+/* Where glass cannot be frosted it would be a thin tint over the drawing, so
+   the card becomes a solid face of the chassis instead. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gz-wb-ch {
+    background-color: var(--gz-face);
+  }
+}
+
+@keyframes gz-wb-ch-bump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gz-wb-ch-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.07, 1.16);
+  }
+}
+
+@keyframes gz-wb-ch-flash {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gz-wb-ch-land {
+  from {
+    opacity: 0;
+    transform: scale(0.86) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-wb-ch[data-solved='true'],
+  .gz-wb-ch[data-solved='true'] .gz-wb-ch-bank .gz-led,
+  .gz-wb-ch-hint,
+  .gz-wb-ch-solved {
+    animation: none;
+  }
+
+  /* The ring is nothing but its motion. */
+  .gz-wb-ch-ping {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gz-wb-ch {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .gz-wb-ch-cond[data-met='true'] .gz-led,
+  .gz-wb-ch-bank .gz-led[data-on='true'],
+  .gz-wb-ch-row .gz-led[data-on='true'] {
+    background: Highlight;
+  }
+}

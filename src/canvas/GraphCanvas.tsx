@@ -438,7 +438,7 @@ export const GraphCanvas = () => {
         move.node.position({ x: move.x, y: move.y })
       }
     }
-  }, [doc])
+  }, [doc, springsLive])
 
 
   /* ---------------------------------------------------------------- */

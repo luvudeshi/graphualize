@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEditor } from '../state/store'
-import { useUi } from '../state/ui'
+import { useUi, type LensId } from '../state/ui'
+import { MEASURE_NAMES } from '../graph/properties/centrality'
 import { Menu, type MenuItem } from './Menu'
 import { CheckIcon, SaveIcon, SearchIcon } from './Icons'
 import { applyTransformById, runGraphCommand } from '../state/actions'
@@ -103,6 +104,10 @@ const SaveButton = () => {
 
 export const MenuBar = () => {
   const openDialog = useUi((s) => s.openDialog)
+  const lens = useUi((s) => s.lens)
+  const setLens = useUi((s) => s.setLens)
+  const springs = useUi((s) => s.springs)
+  const setSprings = useUi((s) => s.setSprings)
   const { dark } = useTheme()
 
   // Only subscribe to what changes a menu item's appearance. Actions are read
@@ -274,6 +279,26 @@ export const MenuBar = () => {
       onSelect: act((s) => s.setInspectorOpen(!s.inspectorOpen)),
     },
     {
+      id: 'springs',
+      label: 'Springs',
+      checked: springs,
+      separatorBefore: true,
+      section: 'Screen',
+      onSelect: () => setSprings(!springs),
+    },
+    {
+      id: 'lens-off',
+      label: 'Lens: off',
+      checked: lens === null,
+      onSelect: () => setLens(null),
+    },
+    ...(Object.keys(MEASURE_NAMES) as LensId[]).map((id) => ({
+      id: `lens-${id}`,
+      label: `Lens: ${MEASURE_NAMES[id].toLowerCase()}`,
+      checked: lens === id,
+      onSelect: () => setLens(id),
+    })),
+    {
       id: 'theme-light',
       label: 'Light theme',
       checked: theme === 'light',
@@ -305,6 +330,7 @@ export const MenuBar = () => {
   ]
 
   const helpItems: MenuItem[] = [
+    { id: 'challenges', label: 'Challenges', onSelect: () => openDialog('challenges') },
     {
       id: 'shortcuts',
       label: 'Keyboard shortcuts',
@@ -342,6 +368,14 @@ export const MenuBar = () => {
 
       <div className="gz-wb-tools">
         <SaveButton />
+        <button
+          type="button"
+          className="gz-btn gz-wb-challenges gz-anim-seat"
+          style={seat(8.5)}
+          onClick={() => openDialog('challenges')}
+        >
+          Challenges
+        </button>
         <button
           type="button"
           className="gz-wb-find-btn gz-anim-seat"

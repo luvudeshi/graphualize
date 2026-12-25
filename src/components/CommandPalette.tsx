@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useEditor } from '../state/store'
-import { useUi } from '../state/ui'
+import { useUi, type LensId } from '../state/ui'
+import { MEASURE_NAMES } from '../graph/properties/centrality'
 import { fuzzyMatch, highlightParts } from '../utils/fuzzy'
 import { ALGORITHMS } from '../graph/algorithms'
 import { TRANSFORMS } from '../graph/transformations'
@@ -126,6 +127,25 @@ const buildCommands = (): Command[] => {
       label: 'Toggle inspector panel',
       group: 'View',
       run: () => s().setInspectorOpen(!s().inspectorOpen),
+    },
+    {
+      id: 'view.springs',
+      label: 'Toggle springs',
+      group: 'View',
+      run: () => useUi.getState().setSprings(!useUi.getState().springs),
+    },
+    { id: 'view.lens.off', label: 'Lens: off', group: 'View', run: () => useUi.getState().setLens(null) },
+    ...(Object.keys(MEASURE_NAMES) as LensId[]).map((id) => ({
+      id: `view.lens.${id}`,
+      label: `Lens: ${MEASURE_NAMES[id].toLowerCase()}`,
+      group: 'View',
+      run: () => useUi.getState().setLens(id),
+    })),
+    {
+      id: 'help.challenges',
+      label: 'Challenges',
+      group: 'Help',
+      run: () => useUi.getState().openDialog('challenges'),
     },
     {
       id: 'view.theme',
