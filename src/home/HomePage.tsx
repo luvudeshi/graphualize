@@ -8,18 +8,12 @@ import { SavedGraphs } from './SavedGraphs'
 import { FeatureGrid } from './FeatureGrid'
 import { ExampleGallery } from './ExampleGallery'
 import { HeroStage } from './HeroStage'
+import { BrandMark } from './BrandMark'
+import { useHydrated } from '../hooks/useHydrated'
+import { PageLinks } from '../pages/PageLinks'
+import { PAGE_LINKS } from '../pages/site'
 import { AccountMenu, AuthErrorNotice } from '../auth/AccountMenu'
 import './home.css'
-
-/** The app's mark: three points joined, one in each of the figure inks. */
-const BrandMark = ({ size = 26 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 26 26" className="gz-home-mark" aria-hidden="true">
-    <path d="M5 6.5L21 9.5L11.5 21Z" className="gz-home-mark-edges" />
-    <circle cx="5" cy="6.5" r="3.6" data-ink="red" />
-    <circle cx="21" cy="9.5" r="3.6" data-ink="blue" />
-    <circle cx="11.5" cy="21" r="3.6" data-ink="yellow" />
-  </svg>
-)
 
 /* The theme key's two legends: a crescent to go dark, a sun to go light. */
 const MoonGlyph = () => (
@@ -65,7 +59,9 @@ export const HomePage = () => {
   const { dark } = useTheme()
   const setTheme = useEditor((s) => s.setTheme)
   const savedName = useEditor((s) => s.name)
-  const hasSession = useEditor((s) => s.doc.vertices.length > 0)
+  const hydrated = useHydrated()
+  const hasGraph = useEditor((s) => s.doc.vertices.length > 0)
+  const hasSession = hydrated && hasGraph
 
   // The hero's title is the name and the mark, so while it is on screen the
   // head does not repeat them; they come up in the head once it scrolls away.
@@ -100,7 +96,7 @@ export const HomePage = () => {
             >
               {dark ? <SunGlyph /> : <MoonGlyph />}
             </button>
-            <AccountMenu compact />
+            {hydrated && <AccountMenu compact />}
             {/* On a phone the visible word is "Workbench", which says where the
                 button goes beside an icon-only sign-in; the name stays whole. */}
             <button
@@ -114,7 +110,7 @@ export const HomePage = () => {
             </button>
           </div>
         </div>
-        <AuthErrorNotice />
+        {hydrated && <AuthErrorNotice />}
       </header>
 
       <main>
@@ -156,7 +152,7 @@ export const HomePage = () => {
         </div>
 
         <div className="gz-home-wrap">
-          <SavedGraphs />
+          {hydrated && <SavedGraphs />}
         </div>
 
         <section aria-labelledby="home-features" className="gz-home-wrap gz-home-section gz-home-features">
@@ -180,6 +176,24 @@ export const HomePage = () => {
             </h2>
           </div>
           <ExampleGallery />
+        </section>
+
+        <section aria-labelledby="home-pages" className="gz-home-wrap gz-home-section">
+          <div className="gz-home-section-head">
+            <h2 id="home-pages" className="gz-home-h2">
+              Calculators and famous graphs
+            </h2>
+          </div>
+          <div className="gz-links-pair">
+            <div>
+              <h3>Calculators</h3>
+              <PageLinks pages={PAGE_LINKS.filter((page) => page.group === 'calculators')} />
+            </div>
+            <div>
+              <h3>Famous graphs</h3>
+              <PageLinks pages={PAGE_LINKS.filter((page) => page.group === 'graphs')} />
+            </div>
+          </div>
         </section>
       </main>
 

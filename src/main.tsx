@@ -1,26 +1,40 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { StrictMode, type ReactElement } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
-import { useEditor } from './state/store'
+import { parseRoute } from './app/router'
+import { slugFromPath } from './pages/site'
 
-const container = document.getElementById('root')
-if (!container) throw new Error('Graphualize could not find its root element.')
+const found = document.getElementById('root')
+if (!found) throw new Error('Graphualize could not find its root element.')
+const container: HTMLElement = found
 
 /**
- * A small read-only automation hook. The end-to-end tests use it to assert on
- * the exact mathematical witness a property row produced, which is not
- * otherwise visible from the DOM (the graph is drawn to a canvas).
+ * The home page and the search pages arrive already written (see
+ * `scripts/prerender.mjs`), and React takes them over in place. The workbench
+ * shares the home page's address, so when the hash asks for it the home page
+ * is cleared away first; a script in the head has kept it from showing.
  */
-declare global {
-  interface Window {
-    graphualize?: { getState: () => ReturnType<typeof useEditor.getState> }
+const start = (element: ReactElement, written: boolean) => {
+  const tree = <StrictMode>{element}</StrictMode>
+  if (written && container.firstElementChild) {
+    hydrateRoot(container, tree)
+  } else {
+    container.replaceChildren()
+    createRoot(container).render(tree)
   }
+  delete document.documentElement.dataset.boot
 }
-window.graphualize = { getState: () => useEditor.getState() }
 
-createRoot(container).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const slug = slugFromPath(window.location.pathname)
+
+if (slug) {
+  document.documentElement.dataset.route = 'home'
+  void import('./entry-page').then(({ pageElement, followSystemTheme }) => {
+    followSystemTheme()
+    start(pageElement(slug), true)
+  })
+} else {
+  void import('./entry-app').then(({ appElement }) => {
+    start(appElement(), parseRoute(window.location.hash).name === 'home')
+  })
+}

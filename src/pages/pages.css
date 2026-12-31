@@ -1,0 +1,210 @@
+/*
+ * The pages with an address of their own. The head, the display and the keys
+ * are the home page's; this adds the line to type on, the reasons on the
+ * display, and the text under it.
+ */
+
+@layer components {
+  .gz-page-main {
+    padding-top: 2.25rem;
+  }
+
+  .gz-page-title {
+    font-size: clamp(2.125rem, 1.4rem + 3.2vw, 4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .gz-page-lede {
+    margin: 1rem 0 2rem;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The line to type on                                               */
+  /* ---------------------------------------------------------------- */
+
+  .gz-page-entry {
+    display: grid;
+    gap: 0.5rem 0.875rem;
+    padding: 0.25rem 0.25rem 0.875rem;
+  }
+
+  .gz-page-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  /* 16px and up, or a phone zooms the page when the field takes focus. */
+  .gz-page-field.gz-input {
+    padding: 0.6875rem 0.875rem;
+    font-size: 1rem;
+  }
+
+  textarea.gz-page-field {
+    resize: vertical;
+    letter-spacing: 0.04em;
+  }
+
+  .gz-page-tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4375rem;
+  }
+
+  .gz-page-tries .gz-unit-key {
+    padding-inline: 1rem;
+  }
+
+  .gz-page-from {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .gz-page-from .gz-input {
+    width: auto;
+    min-width: 4.5rem;
+    font-size: 1rem;
+  }
+
+  .gz-page-problem {
+    color: var(--gz-accent-text);
+    font-size: 0.9375rem;
+  }
+
+  .gz-page-problem:empty {
+    display: none;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The display                                                       */
+  /* ---------------------------------------------------------------- */
+
+  .gz-page-reason {
+    margin-top: 0.625rem;
+    color: var(--gz-lcd-ink);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* An answer can hold a whole walk, so its rows wrap instead of running on. */
+  .gz-page-stage .gz-stage-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gz-page-stage .gz-stage-row {
+    font-size: 0.75rem;
+  }
+
+  .gz-page-stage .gz-stage-row dd {
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 56rem) {
+    .gz-page-stage .gz-stage-lcd {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+
+    .gz-page-stage .gz-stage-screen {
+      height: auto;
+      min-height: 27rem;
+    }
+  }
+
+  .gz-page-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.125rem;
+    padding: 0.875rem 0.25rem 0.25rem;
+    color: var(--gz-muted);
+    font-size: 0.9375rem;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* The text                                                          */
+  /* ---------------------------------------------------------------- */
+
+  .gz-page-text {
+    display: grid;
+    gap: 2.75rem;
+    margin-top: 4rem;
+  }
+
+  .gz-page-text h2,
+  .gz-page-related h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .gz-page-text p,
+  .gz-page-text ul {
+    max-width: 40rem;
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .gz-page-text ul {
+    padding-left: 1.125rem;
+    list-style: disc;
+  }
+
+  .gz-page-text li + li {
+    margin-top: 0.375rem;
+  }
+
+  .gz-page-text li::marker {
+    color: var(--gz-accent-text);
+  }
+
+  /* With room, each heading stands in the margin beside what it heads. */
+  @media (width >= 64rem) {
+    .gz-page-text section {
+      display: grid;
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      column-gap: 4.5rem;
+    }
+
+    .gz-page-text section > h2 {
+      grid-row: 1 / span 6;
+    }
+
+    .gz-page-text section > :not(h2) {
+      grid-column: 2;
+    }
+
+    .gz-page-text section > h2 + * {
+      margin-top: 0;
+    }
+  }
+
+  .gz-page-related {
+    max-width: 40rem;
+    margin-top: 4.5rem;
+  }
+
+  .gz-page-related h2 {
+    margin-bottom: 1rem;
+  }
+
+  @media (width >= 64rem) {
+    .gz-page-related {
+      margin-left: 24.5rem;
+    }
+  }
+
+  .gz-home-colophon a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

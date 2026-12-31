@@ -10,9 +10,25 @@
     />
     <meta name="theme-color" content="#e8e5de" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#2b2a28" media="(prefers-color-scheme: dark)" />
-    <meta property="og:title" content="Graphualize" />
-    <meta property="og:description" content="An interactive graph theory workbench that runs in the browser." />
     <title>Graphualize: a graph theory workbench</title>
+    <!--head-->
+    <script>
+      // Before anything is drawn: the system's theme, so a page written ahead
+      // of time does not flash light, and whether the workbench is wanted, so
+      // the home page written at the same address does not show first.
+      ;(function (root) {
+        if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) {
+          root.classList.add('dark')
+          root.style.colorScheme = 'dark'
+        }
+        if (/^#\/(graph|editor)/.test(location.hash)) root.dataset.boot = 'editor'
+      })(document.documentElement)
+    </script>
+    <style>
+      html[data-boot='editor'] #root > * {
+        display: none;
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
