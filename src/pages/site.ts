@@ -5,7 +5,7 @@
  * or change the default here.
  */
 export const SITE_URL: string = (
-  import.meta.env.VITE_SITE_URL || 'https://graphualize.vercel.app'
+  import.meta.env.VITE_SITE_URL || 'https://graphualize.app'
 ).replace(/\/+$/, '')
 
 /**
