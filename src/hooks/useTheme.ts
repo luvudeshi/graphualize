@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useEditor } from '../state/store'
 
 const prefersDark = (): boolean => {
@@ -6,18 +6,18 @@ const prefersDark = (): boolean => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
+const onSystemChange = (changed: () => void): (() => void) => {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {}
+  const query = window.matchMedia('(prefers-color-scheme: dark)')
+  query.addEventListener('change', changed)
+  return () => query.removeEventListener('change', changed)
+}
+
 /** Resolves the theme preference against the OS setting and applies it. */
 export const useTheme = (): { dark: boolean } => {
   const preference = useEditor((s) => s.theme)
-  const [systemDark, setSystemDark] = useState(prefersDark)
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return
-    const query = window.matchMedia('(prefers-color-scheme: dark)')
-    const listener = (event: MediaQueryListEvent) => setSystemDark(event.matches)
-    query.addEventListener('change', listener)
-    return () => query.removeEventListener('change', listener)
-  }, [])
+  // The page is written ahead of time by day, so taking it over starts there.
+  const systemDark = useSyncExternalStore(onSystemChange, prefersDark, () => false)
 
   const dark = preference === 'system' ? systemDark : preference === 'dark'
 

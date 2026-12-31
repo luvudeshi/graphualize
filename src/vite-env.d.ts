@@ -5,6 +5,8 @@
  * placed in a `VITE_*` variable would be inlined into the browser bundle.
  */
 interface ImportMetaEnv {
+  /** Where the site is published; see `src/pages/site.ts`. */
+  readonly VITE_SITE_URL?: string
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
 }

@@ -9,6 +9,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
+    // Read by scripts/prerender.mjs, to link each page's own styles and code.
+    manifest: true,
     // Cytoscape is by far the largest dependency and changes far less often
     // than the app, so it gets its own long-lived chunk.
     rollupOptions: {

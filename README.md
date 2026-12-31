@@ -91,9 +91,9 @@ build alone run on Node 20.19, but the unit tests' jsdom does not.
 | `npm run build` | Type-check the project and build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run build:single` | Build `Graphualize.html`, one self-contained file that runs from `file://` |
-| `npm test` | Vitest unit and component tests (1,405 tests) |
+| `npm test` | Vitest unit and component tests (1,426 tests) |
 | `npm run test:watch` | Vitest in watch mode |
-| `npm run test:e2e` | Playwright end-to-end tests against a production build (37 tests) |
+| `npm run test:e2e` | Playwright end-to-end tests against a production build (43 tests) |
 | `npm run typecheck` | `tsc` over the app, the tests and the e2e suite |
 | `npm run lint` | oxlint |
 | `npm run verify` | lint, build, unit tests and the auth config check in one go |
@@ -156,6 +156,25 @@ Every route into the product is one click: **Start drawing**, the stage's
 `Q4`, `W7`, `tree(12)` or `G(20,0.2)` already drawn, or any of the figures. If you have a graph in
 progress the primary button changes to **Continue "…"** instead of throwing it
 away. Signing in is optional, and nothing needs it.
+
+## Pages for search
+
+Eleven pages have an address of their own, such as `/chromatic-number-calculator`
+and `/petersen-graph`: seven calculators you can type a graph into, and four
+about famous graphs. Their answers come from the same analysis code as the
+workbench, and tests hold the text to it.
+
+`npm run build` writes these pages and the home page as finished HTML, so a
+search engine can read them without running any script, and adds `sitemap.xml`
+and `robots.txt` (`scripts/prerender.mjs`). The browser then takes the page over
+in place. The workbench stays at `/#/graph`, which share links and the
+single-file build depend on.
+
+- **Add a page:** list it in `src/pages/site.ts` and write it in
+  `src/pages/content.ts`.
+- **Move to another domain:** set `VITE_SITE_URL` in the build's environment.
+  Canonical links, the sitemap and share previews all follow it.
+- **Redraw the share image:** `node scripts/og-image.mjs`.
 
 ## On the screen
 
