@@ -397,7 +397,9 @@ shows whether there are unsaved changes, and **Save as…** (`Ctrl/Cmd + Shift +
 S`) saves under a new name and carries on with the copy.
 
 Nothing is autosaved: the working document is not restored on reload, and the
-browser warns before leaving with unsaved changes. **New** and **Open** ask
+browser warns before leaving with unsaved changes. The one exception is signing in,
+which leaves the page and comes back: the graph on screen is set aside in that
+tab and put back, still unsaved if it was. **New** and **Open** ask
 before they would throw away unsaved work, offering to save it first. Deleting a
 saved graph asks for a second click, and can be undone while the Open dialog is
 still up. Generating, importing or opening an example puts a *new* graph on

@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import App from './App.tsx'
+import { restoreHeldDrawing } from './state/held'
 import { useEditor } from './state/store'
 
 /**
@@ -13,5 +14,8 @@ declare global {
   }
 }
 window.graphualize = { getState: () => useEditor.getState() }
+
+// Back from signing in: what was on screen goes back before anything renders.
+restoreHeldDrawing()
 
 export const appElement = (): ReactElement => <App />

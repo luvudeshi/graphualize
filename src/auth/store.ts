@@ -10,6 +10,7 @@ import { create } from 'zustand'
 import type { Session, User } from '@supabase/supabase-js'
 import { getSupabase, isAuthConfigured, supabaseUrl } from './client'
 import { setSignedInProbe, useEditor } from '../state/store'
+import { dropHeldDrawing, holdDrawing } from '../state/held'
 import { isNetworkFailure } from '../sync/cloud'
 import {
   cleanOAuthParamsFromUrl,
@@ -177,6 +178,14 @@ export const useAuth = create<AuthState>((set) => ({
     if (subscribed) return
     subscribed = true
 
+    // Back from Google's page to this one still alive in memory: nothing was
+    // lost, and the button must not go on saying "Opening Google…".
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return
+      dropHeldDrawing()
+      if (useAuth.getState().status === 'signingIn') set({ status: 'signedOut' })
+    })
+
     const returning = isOAuthReturn()
     const providerError = oauthErrorFromUrl()
     if (providerError) {
@@ -254,6 +263,8 @@ export const useAuth = create<AuthState>((set) => ({
     }
     rememberRoute()
     const direct = canSignInDirectly() ? await googleSignInUrl() : null
+    // Last thing before leaving, so it is what is on screen now.
+    holdDrawing()
     if (direct) {
       browser.goTo(direct)
       return
@@ -269,6 +280,7 @@ export const useAuth = create<AuthState>((set) => ({
       },
     })
     if (error) {
+      dropHeldDrawing()
       set({ status: 'signedOut', error: error.message })
       reportSignInFailure(error.message)
       return

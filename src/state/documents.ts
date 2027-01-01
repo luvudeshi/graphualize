@@ -184,11 +184,13 @@ const finite = (value: unknown, fallback: number): number =>
  * otherwise turn the whole app into a blank page.
  */
 export const restoreSession = (): SessionPayload | null => {
-  const store = safeLocalStorage()
-  if (!store) return null
+  const raw = safeLocalStorage()?.getItem(SESSION_KEY)
+  return raw ? readSession(raw) : null
+}
+
+/** Reads a stored working document, by the rules above. */
+export const readSession = (raw: string): SessionPayload | null => {
   try {
-    const raw = store.getItem(SESSION_KEY)
-    if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     if (!isRecord(parsed)) return null
     if (parsed.version !== undefined && parsed.version !== SESSION_VERSION) return null
