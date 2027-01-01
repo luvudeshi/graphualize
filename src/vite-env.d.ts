@@ -9,7 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_SITE_URL?: string
   /** Google's OAuth client ID, which is public; see `src/auth/google.ts`. */
   readonly VITE_GOOGLE_CLIENT_ID?: string
-  /** `1` shows worked solutions and the Pro pass; see `src/pro/store.ts`. */
+  /** `1` shows worked solutions and Pro; see `src/pro/store.ts`. */
   readonly VITE_PRO?: string
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string

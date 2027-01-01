@@ -1,14 +1,14 @@
 /**
- * Stripe calls this when something happens to a payment. It is the only thing
- * that gives out passes: a browser coming back from the payment page proves
+ * Stripe calls this when something happens to a subscription. It is the only
+ * thing that turns Pro on or off: a browser coming back from the payment page proves
  * nothing, and a signed message from Stripe does.
  *
  * Any answer but a 2xx makes Stripe try again later, for days, so a failure
- * here delays a pass and does not lose it.
+ * here delays the news and does not lose it.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { planById } from './_app.js'
-import { call, config, fail, isLive, json } from './_shared.js'
+import { call, config, fail, isLive, json, stripe } from './_shared.js'
 
 /** How old a signed message may be, which limits replaying a captured one. */
 const TOLERANCE_S = 300
@@ -36,59 +36,60 @@ interface StripeEvent {
   data: { object: Record<string, unknown> }
 }
 
-const asAdmin = (path: string, method: string, body: unknown): Promise<Response> => {
-  const { supabaseUrl, serviceKey } = config()
-  // The newer secret keys are not JWTs and go in `apikey` alone.
-  const headers: Record<string, string> = { apikey: serviceKey, 'content-type': 'application/json' }
-  if (serviceKey.startsWith('eyJ')) headers.authorization = `Bearer ${serviceKey}`
-  return call(`${supabaseUrl}/rest/v1/${path}`, { method, headers, body: JSON.stringify(body) })
+const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
+
+/** Stripe counts in seconds. */
+const date = (value: unknown): string | null =>
+  typeof value === 'number' ? new Date(value * 1000).toISOString() : null
+
+/** When the paid month ends. Newer versions of Stripe's API keep it on the item. */
+const periodEnd = (subscription: Record<string, unknown>): string | null => {
+  const items = subscription.items as { data?: { current_period_end?: unknown }[] } | undefined
+  return date(items?.data?.[0]?.current_period_end) ?? date(subscription.current_period_end)
 }
 
-const stored = async (response: Response): Promise<void> => {
+const store = async (row: Record<string, unknown>): Promise<void> => {
+  const { supabaseUrl, serviceKey } = config()
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    'content-type': 'application/json',
+    prefer: 'resolution=merge-duplicates',
+  }
+  // The newer secret keys are not JWTs and go in `apikey` alone.
+  if (serviceKey.startsWith('eyJ')) headers.authorization = `Bearer ${serviceKey}`
+  const response = await call(`${supabaseUrl}/rest/v1/subscriptions?on_conflict=id`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(row),
+  })
   if (!response.ok) throw new Error(`Supabase answered ${response.status}: ${await response.text()}`)
 }
 
-const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
-
 const handle = async (event: StripeEvent): Promise<string> => {
-  const object = event.data.object
-  switch (event.type) {
-    case 'checkout.session.completed':
-    case 'checkout.session.async_payment_succeeded': {
-      // Some ways of paying finish later, and then the second event reports it.
-      if (object.payment_status !== 'paid') return 'not paid yet'
-      const metadata = (object.metadata ?? {}) as Record<string, unknown>
-      const plan = planById(metadata.plan)
-      const user = text(metadata.user_id)
-      if (!plan || !user) return 'not a pass'
-      await stored(
-        await asAdmin('rpc/grant_pass', 'POST', {
-          p_user: user,
-          p_plan: plan.id,
-          p_days: plan.days,
-          p_session: object.id,
-          p_payment: text(object.payment_intent),
-          p_amount: object.amount_total,
-          p_currency: object.currency,
-          p_live: event.livemode,
-        }),
-      )
-      return 'pass granted'
-    }
-    case 'charge.refunded': {
-      // Only a full refund ends the pass.
-      const payment = text(object.payment_intent)
-      if (object.refunded !== true || !payment) return 'not a full refund'
-      await stored(
-        await asAdmin(`passes?payment_intent=eq.${encodeURIComponent(payment)}&refunded_at=is.null`, 'PATCH', {
-          refunded_at: new Date().toISOString(),
-        }),
-      )
-      return 'pass ended'
-    }
-    default:
-      return 'ignored'
-  }
+  if (!event.type.startsWith('customer.subscription.')) return 'ignored'
+  const id = text(event.data.object.id)
+  if (!id) return 'ignored'
+  // Messages can arrive late or out of order, so this asks how things stand now
+  // and does not trust what the message says.
+  const now = await stripe(`subscriptions/${encodeURIComponent(id)}`)
+  const metadata = (now.metadata ?? {}) as Record<string, unknown>
+  const plan = planById(metadata.plan)
+  const user = text(metadata.user_id)
+  if (!plan || !user) return 'not one of ours'
+  const end = periodEnd(now)
+  if (!end) throw new Error(`Subscription ${id} has no end to its month.`)
+  await store({
+    id,
+    user_id: user,
+    customer: text(now.customer),
+    plan: plan.id,
+    status: now.status,
+    current_period_end: end,
+    ends_at: date(now.ended_at) ?? date(now.cancel_at) ?? (now.cancel_at_period_end === true ? end : null),
+    live: event.livemode,
+    updated_at: new Date().toISOString(),
+  })
+  return `recorded as ${String(now.status)}`
 }
 
 export async function POST(request: Request): Promise<Response> {

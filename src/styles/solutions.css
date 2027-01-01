@@ -148,6 +148,10 @@
     text-decoration: underline;
   }
 
+  .gz-sol-notice {
+    margin-top: 1rem;
+  }
+
   .gz-sol-error {
     margin-top: 0.75rem;
     color: var(--gz-danger);

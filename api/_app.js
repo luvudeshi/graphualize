@@ -1574,8 +1574,8 @@ var analyzePlanarity = (graph) => {
 * Worked solutions: the whole argument for an answer, written out step by step
 * the way it would be on paper, for the graph someone drew.
 *
-* The server writes these (`api/solution.ts`), because the full text is what a
-* Pro pass buys. This module is therefore pure: a graph in, text out, with no
+* The server writes these (`api/solution.ts`), because the full text is what
+* Pro buys. This module is therefore pure: a graph in, text out, with no
 * browser, no React and no network. Every claim comes from the analysis code
 * the workbench runs, and where that code searched rather than proved, the
 * text says so.
@@ -2260,23 +2260,16 @@ var workedSolution = (topic, doc, source) => {
 //#endregion
 //#region src/pro/plans.ts
 /**
-* What a Pro pass costs and how long it lasts. The server charges from this
-* list and the screen shows it, so a price is changed here and nowhere else.
-* Amounts are in cents. Passes are bought once; nothing renews.
+* What a plan costs. The server charges from this list and the screen shows
+* it, so a price is changed here and nowhere else. Amounts are in cents, each
+* month, until cancelled. Changing one affects new subscribers only.
 */
 var PLANS = [{
-	id: "semester",
-	name: "Semester pass",
-	days: 150,
-	amount: 1200,
-	length: "5 months"
-}, {
-	id: "year",
-	name: "Year pass",
-	days: 365,
-	amount: 3e3,
-	length: "12 months"
+	id: "pro",
+	name: "Pro",
+	amount: 500
 }];
+PLANS[0];
 var planById = (id) => PLANS.find((plan) => plan.id === id);
 //#endregion
 //#region src/worked/server.ts
@@ -2286,10 +2279,10 @@ var planById = (id) => PLANS.find((plan) => plan.id === id);
 * Vercel does not bundle functions, and Node cannot follow the app's own
 * imports, which leave out file extensions.
 */
-/** How much of a solution is shown to someone without a pass. */
+/** How much of a solution is shown to someone without Pro. */
 var FREE_STEPS = 2;
-/** Writes the solution asked for. Without a pass, only its opening leaves here. */
-var answerRequest = (input, hasPass) => {
+/** Writes the solution asked for. Without Pro, only its opening leaves here. */
+var answerRequest = (input, hasPro) => {
 	const request = typeof input === "object" && input !== null ? input : {};
 	if (!isTopic(request.topic)) return {
 		ok: false,
@@ -2304,7 +2297,7 @@ var answerRequest = (input, hasPass) => {
 	const result = workedSolution(request.topic, session.graph, source);
 	if (!result.ok) return result;
 	const { solution } = result;
-	if (hasPass) return {
+	if (hasPro) return {
 		ok: true,
 		body: {
 			solution,
