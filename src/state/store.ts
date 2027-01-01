@@ -293,7 +293,7 @@ let undoing = false
  * a deliberate, visible rule rather than a half-promise: work that looks
  * persisted but silently is not is worse than work the app plainly told you it
  * would not keep. `ConfirmLeave` warns before a reload actually discards
- * anything.
+ * anything. The one trip that is kept is the one to sign in; see `held.ts`.
  */
 const initialSession = () => ({
   docId: newDocId(),

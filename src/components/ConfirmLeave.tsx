@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isDrawingHeld } from '../state/held'
 import { useEditor } from '../state/store'
 
 /**
@@ -22,6 +23,8 @@ export const ConfirmLeave = () => {
     if (!dirty || !hasContent) return
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      // Leaving to sign in, with the graph set aside to be put back.
+      if (isDrawingHeld()) return
       event.preventDefault()
       // Still set for older browsers, which required a truthy returnValue.
       event.returnValue = ''
