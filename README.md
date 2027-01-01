@@ -483,6 +483,34 @@ fails if a client secret, access token or service-role key ever appears in a
 source, config or Markdown file git would commit —
 including untracked ones, since that is when a leak is most likely.
 
+## Selling Pro passes (optional)
+
+With `VITE_PRO=1`, the workbench offers **worked solutions**: the full written
+argument for six questions about the graph on screen (`src/worked/`). Everyone
+sees the answer and the first two steps; a Pro pass shows the rest and prints
+it. Passes are bought once and run out on their own. Without the variable none
+of this appears.
+
+The server decides who sees what. `api/solution.ts` writes the solution and
+leaves the later steps out of its answer unless the account has a pass,
+`api/checkout.ts` opens a Stripe payment page, and `api/stripe-webhook.ts`
+records the pass when Stripe reports the payment. Prices are in
+`src/pro/plans.ts`. After changing anything those functions use, run
+`npm run build:api`; a test fails if that was forgotten.
+
+To set it up:
+
+1. Run `supabase/migrations/0002_passes.sql` in the Supabase SQL editor.
+2. In Stripe, add a webhook for `https://graphualize.app/api/stripe-webhook`
+   with the events `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded` and `charge.refunded`.
+3. In Vercel, for production, add `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+   and `SUPABASE_SERVICE_ROLE_KEY` as sensitive variables, and `VITE_PRO` as
+   `1`. Redeploy.
+
+Start with Stripe's test keys. A pass bought with a test card stops counting
+the moment the live key goes in. A full refund in Stripe ends the pass.
+
 ## Honesty about what is computed
 
 This is the rule the whole product is built around: **Graphualize never presents

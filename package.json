@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "tsc -b && npm run build:api && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build:api": "vite build --config vite.config.api.ts --logLevel warn",
     "preview": "vite preview",
     "build:single": "vite build --config vite.config.singlefile.ts && node scripts/inline.mjs",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json --noEmit",

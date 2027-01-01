@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useEditor } from '../state/store'
+import { isProOffered } from '../pro/store'
 import { useUi, type LensId } from '../state/ui'
 import { MEASURE_NAMES } from '../graph/properties/centrality'
 import { Menu, type MenuItem } from './Menu'
@@ -258,6 +259,16 @@ export const MenuBar = () => {
       label: algorithm.name,
       onSelect: act((s) => s.startAlgorithm(algorithm.id)),
     })),
+    ...(isProOffered()
+      ? [
+          {
+            id: 'solutions',
+            label: 'Worked solutions...',
+            separatorBefore: true,
+            onSelect: () => openDialog('solutions'),
+          },
+        ]
+      : []),
     {
       id: 'exit',
       label: 'Exit visualisation',
@@ -376,6 +387,16 @@ export const MenuBar = () => {
         >
           Challenges
         </button>
+        {isProOffered() && (
+          <button
+            type="button"
+            className="gz-btn gz-wb-challenges gz-anim-seat"
+            style={seat(8.75)}
+            onClick={() => openDialog('solutions')}
+          >
+            Solutions
+          </button>
+        )}
         <button
           type="button"
           className="gz-wb-find-btn gz-anim-seat"
