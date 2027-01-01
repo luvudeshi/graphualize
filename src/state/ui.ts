@@ -13,6 +13,7 @@ export type DialogKind =
   | 'save'
   | 'saveAs'
   | 'challenges'
+  | 'solutions'
 
 /** A measure the screen can colour the vertices by. */
 export type LensId = MeasureId

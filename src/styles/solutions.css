@@ -1,0 +1,161 @@
+/* A worked solution: a page of reading, so it is set like one, in a single
+   column with the figure under the step it belongs to. */
+@layer components {
+  .gz-sol {
+    display: grid;
+    gap: 1.25rem;
+    line-height: 1.55;
+  }
+
+  .gz-sol-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .gz-sol-controls label {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--gz-muted);
+  }
+
+  .gz-sol-controls .gz-btn {
+    min-height: 2rem;
+    margin-left: auto;
+    padding-inline: 0.875rem;
+  }
+
+  .gz-sol-question {
+    max-width: 65ch;
+    color: var(--gz-muted);
+  }
+
+  .gz-sol-answer {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .gz-sol-steps {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+
+  .gz-sol-steps > li {
+    min-width: 0;
+  }
+
+  .gz-sol-steps > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--gz-muted);
+  }
+
+  .gz-sol h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .gz-sol-steps p {
+    max-width: 68ch;
+    margin-top: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .gz-sol-table {
+    margin-top: 0.625rem;
+    overflow-x: auto;
+  }
+
+  .gz-sol-table table {
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+
+  .gz-sol-table :is(th, td) {
+    padding: 0.3125rem 0.75rem 0.3125rem 0;
+    border-bottom: 1px solid var(--gz-wb-groove);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .gz-sol-table th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .gz-sol-table td {
+    font-family: var(--font-mono);
+  }
+
+  /* The figure keeps its paper in the dark theme, as its ink is dark. */
+  .gz-sol-figure {
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 0.75rem;
+    border-radius: var(--gz-r-key);
+    background: #f5f3ee;
+  }
+
+  .gz-sol-figure svg {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 15rem;
+  }
+
+  .gz-sol-offer {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--gz-wb-groove);
+  }
+
+  .gz-sol-locked {
+    margin-top: 0.5rem;
+    padding-left: 1.5rem;
+    list-style: decimal;
+    color: var(--gz-muted);
+  }
+
+  .gz-sol-plans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1rem;
+  }
+
+  .gz-sol-plans .gz-btn {
+    min-height: 2.25rem;
+    padding-inline: 1rem;
+  }
+
+  .gz-sol-terms {
+    max-width: 62ch;
+    margin-top: 0.875rem;
+    font-size: 0.8125rem;
+    color: var(--gz-muted);
+  }
+
+  .gz-sol-terms a {
+    text-decoration: underline;
+  }
+
+  .gz-sol-error {
+    margin-top: 0.75rem;
+    color: var(--gz-danger);
+  }
+
+  .gz-sol-message {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+}

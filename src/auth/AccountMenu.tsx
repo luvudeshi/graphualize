@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { initialsFor, useAuth, type AuthProfile } from './store'
+import { passDate, usePro } from '../pro/store'
 import { GoogleIcon } from '../components/Icons'
 // The sheet and its item are drawn by the header's styles on either page.
 import '../styles/header.css'
@@ -71,6 +72,7 @@ const Avatar = ({ profile, size = 24 }: { profile: AuthProfile; size?: number })
  */
 const SignedInMenu = ({ profile }: { profile: AuthProfile }) => {
   const signOut = useAuth((s) => s.signOut)
+  const proUntil = usePro((s) => s.expiresAt)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -126,6 +128,10 @@ const SignedInMenu = ({ profile }: { profile: AuthProfile }) => {
             Graphs you save go to your Google account. Signing out keeps them there, and
             saving then keeps graphs in this browser.
           </p>
+
+          {proUntil && (
+            <p className="gz-wb-account-note">Your Pro pass is on until {passDate(proUntil)}.</p>
+          )}
 
           <button
             type="button"

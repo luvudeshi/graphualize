@@ -31,6 +31,8 @@ import { ConfirmLeave } from './components/ConfirmLeave'
 import { ScreenDeck } from './components/ScreenDeck'
 import { ChallengeCard } from './components/ChallengeCard'
 import { ChallengesDialog } from './components/ChallengesDialog'
+import { SolutionsDialog } from './components/SolutionsDialog'
+import { isProOffered, usePro } from './pro/store'
 import './styles/shell.css'
 
 const useIsWide = () => {
@@ -63,6 +65,7 @@ const Dialogs = () => {
       <Toaster />
       <ShareLinkDialog />
       <ChallengesDialog />
+      <SolutionsDialog />
       <AboutDialog open={dialog === 'about'} />
       <ShortcutsDialog
         open={dialog === 'shortcuts' || shortcutsOpen}
@@ -219,6 +222,27 @@ export const App = () => {
   useEffect(() => {
     initializeAuth()
   }, [initializeAuth])
+
+  // A pass belongs to an account, so it is looked up when one signs in and
+  // forgotten when it signs out. Coming back from the payment page waits for
+  // the new one, with the solution open behind it.
+  const userId = useAuth((s) => s.profile?.id)
+  useEffect(() => {
+    if (!isProOffered()) return
+    const pro = usePro.getState()
+    if (!userId) {
+      pro.forget()
+      return
+    }
+    const outcome = pro.welcomeBack()
+    if (!outcome) {
+      void pro.refresh()
+      return
+    }
+    useUi.getState().openDialog('solutions')
+    if (outcome === 'paid') void pro.confirm()
+    else void pro.refresh()
+  }, [userId])
 
   useEffect(() => {
     document.documentElement.dataset.route = route.name

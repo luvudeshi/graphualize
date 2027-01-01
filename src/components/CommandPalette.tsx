@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useEditor } from '../state/store'
+import { isProOffered } from '../pro/store'
 import { useUi, type LensId } from '../state/ui'
 import { MEASURE_NAMES } from '../graph/properties/centrality'
 import { fuzzyMatch, highlightParts } from '../utils/fuzzy'
@@ -141,6 +142,16 @@ const buildCommands = (): Command[] => {
       group: 'View',
       run: () => useUi.getState().setLens(id),
     })),
+    ...(isProOffered()
+      ? [
+          {
+            id: 'algorithms.solutions',
+            label: 'Worked solutions',
+            group: 'Algorithms',
+            run: () => useUi.getState().openDialog('solutions'),
+          },
+        ]
+      : []),
     {
       id: 'help.challenges',
       label: 'Challenges',
