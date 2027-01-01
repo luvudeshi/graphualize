@@ -19,6 +19,7 @@ import {
   redirectTarget,
   rememberRoute,
 } from './redirect'
+import { canSignInDirectly, googleSignInUrl, takeGoogleReturn } from './google'
 
 /**
  * `unconfigured` is a first-class state, not an error. It is what every test
@@ -146,6 +147,11 @@ const reportSignInFailure = (message: string) => {
   useEditor.getState().notify(`Sign-in did not complete. ${message}`, 'error')
 }
 
+/** Leaves the page. A seam, because a test cannot follow a real navigation. */
+export const browser = {
+  goTo: (url: string): void => window.location.assign(url),
+}
+
 let subscribed = false
 
 export const useAuth = create<AuthState>((set) => ({
@@ -178,8 +184,28 @@ export const useAuth = create<AuthState>((set) => ({
       cleanOAuthParamsFromUrl()
     }
 
-    supabase.auth
-      .getSession()
+    // Back from Google with an ID token: Supabase checks it and starts the
+    // session, and only then is the session read below.
+    const answer = takeGoogleReturn()
+    const exchanged =
+      answer && 'token' in answer
+        ? supabase.auth
+            .signInWithIdToken({ provider: 'google', token: answer.token, nonce: answer.nonce })
+            .then(({ error }) =>
+              error ? (isNetworkFailure(error) ? SIGN_IN_UNAVAILABLE : error.message) : null,
+            )
+            .catch(() => SIGN_IN_UNAVAILABLE)
+        : Promise.resolve(answer ? answer.error : null)
+
+    exchanged
+      .then(async (problem) => {
+        const session = await supabase.auth.getSession()
+        if (problem && !session.data.session) {
+          set({ error: problem })
+          reportSignInFailure(problem)
+        }
+        return session
+      })
       .then(({ data, error }) => {
         if (error) {
           // Unreachable is not a sign-in failure the user can act on, and
@@ -192,8 +218,9 @@ export const useAuth = create<AuthState>((set) => ({
           })
           return
         }
+        const alreadySignedIn = useAuth.getState().status === 'signedIn'
         set(stateFromSession(data.session))
-        if (data.session) void onSignedIn()
+        if (data.session && !alreadySignedIn) void onSignedIn()
       })
       .catch(() => {
         // Offline, or the project is unreachable. The workbench does not
@@ -226,6 +253,11 @@ export const useAuth = create<AuthState>((set) => ({
       return
     }
     rememberRoute()
+    const direct = canSignInDirectly() ? await googleSignInUrl() : null
+    if (direct) {
+      browser.goTo(direct)
+      return
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {

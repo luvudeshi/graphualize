@@ -2,6 +2,7 @@ import { StrictMode, type ReactElement } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import { parseRoute } from './app/router'
+import { captureGoogleReturn } from './auth/google'
 import { slugFromPath } from './pages/site'
 
 const found = document.getElementById('root')
@@ -24,6 +25,9 @@ const start = (element: ReactElement, written: boolean) => {
   }
   delete document.documentElement.dataset.boot
 }
+
+// Before the fragment is read as a route.
+captureGoogleReturn()
 
 const slug = slugFromPath(window.location.pathname)
 
