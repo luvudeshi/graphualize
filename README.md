@@ -483,33 +483,38 @@ fails if a client secret, access token or service-role key ever appears in a
 source, config or Markdown file git would commit —
 including untracked ones, since that is when a leak is most likely.
 
-## Selling Pro passes (optional)
+## Selling Pro (optional)
 
 With `VITE_PRO=1`, the workbench offers **worked solutions**: the full written
 argument for six questions about the graph on screen (`src/worked/`). Everyone
-sees the answer and the first two steps; a Pro pass shows the rest and prints
-it. Passes are bought once and run out on their own. Without the variable none
-of this appears.
+sees the answer and the first two steps; Pro, a monthly subscription, shows the
+rest and prints it. Without the variable none of this appears.
 
 The server decides who sees what. `api/solution.ts` writes the solution and
-leaves the later steps out of its answer unless the account has a pass,
-`api/checkout.ts` opens a Stripe payment page, and `api/stripe-webhook.ts`
-records the pass when Stripe reports the payment. Prices are in
+leaves the later steps out of its answer unless the account has Pro,
+`api/checkout.ts` opens a Stripe payment page, `api/billing.ts` opens Stripe's
+page for cancelling or changing a card, and `api/stripe-webhook.ts` records
+where a subscription stands whenever Stripe says it has changed. The price is in
 `src/pro/plans.ts`. After changing anything those functions use, run
 `npm run build:api`; a test fails if that was forgotten.
 
 To set it up:
 
-1. Run `supabase/migrations/0002_passes.sql` in the Supabase SQL editor.
+1. Run `supabase/migrations/0002_passes.sql` and then `0003_subscriptions.sql`
+   in the Supabase SQL editor.
 2. In Stripe, add a webhook for `https://graphualize.app/api/stripe-webhook`
-   with the events `checkout.session.completed`,
-   `checkout.session.async_payment_succeeded` and `charge.refunded`.
-3. In Vercel, for production, add `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+   with the events `customer.subscription.created`,
+   `customer.subscription.updated` and `customer.subscription.deleted`.
+3. In Stripe's customer portal settings, allow cancelling at the end of the
+   billing period and updating payment methods, and save. Without this nobody
+   can cancel.
+4. In Vercel, for production, add `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
    and `SUPABASE_SERVICE_ROLE_KEY` as sensitive variables, and `VITE_PRO` as
    `1`. Redeploy.
 
-Start with Stripe's test keys. A pass bought with a test card stops counting
-the moment the live key goes in. A full refund in Stripe ends the pass.
+Start with Stripe's test keys. A subscription started with a test card stops
+counting the moment the live key goes in. Steps 2 and 3 are needed again in live
+mode. Refunding a payment does not end a subscription; cancel it in Stripe too.
 
 ## Honesty about what is computed
 

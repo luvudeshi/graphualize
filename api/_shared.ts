@@ -17,8 +17,8 @@ export const config = () => ({
 })
 
 /**
- * Whether real money is being taken. Passes bought with Stripe's test cards
- * count only while a test key is in place, so none of them outlives testing.
+ * Whether real money is being taken. Subscriptions started with Stripe's test
+ * cards count only while a test key is in place, so none outlives testing.
  */
 export const isLive = (): boolean => /^(sk|rk)_live_/.test(config().stripeKey)
 
@@ -47,24 +47,71 @@ export const personFrom = async (request: Request): Promise<Person | null> => {
   return { id: user.id, email: typeof user.email === 'string' ? user.email : null, token }
 }
 
-/** When this person's pass runs out, or null without one. Read as them, so only theirs. */
-export const passUntil = async (person: Person): Promise<string | null> => {
+export interface Membership {
+  /** True while the paid features are theirs. */
+  active: boolean
+  /** True when the last payment failed and Stripe is still trying. */
+  pastDue: boolean
+  /** When the month they have paid for is up. */
+  periodEnd: string
+  /** When it stops, if they have cancelled. */
+  endsAt: string | null
+  customer: string
+}
+
+/**
+ * Stripe renews a subscription within moments of the month ending and says so
+ * separately. This much lateness is forgiven, so nobody is locked out between.
+ */
+const RENEWAL_GRACE_MS = 24 * 60 * 60 * 1000
+
+/** This person's subscription, or null without one. Read as them, so only theirs. */
+export const membershipOf = async (person: Person): Promise<Membership | null> => {
   const { supabaseUrl, anonKey } = config()
   const query = new URLSearchParams({
-    select: 'expires_at',
+    select: 'status,current_period_end,ends_at,customer',
     user_id: `eq.${person.id}`,
     live: `is.${isLive()}`,
-    refunded_at: 'is.null',
-    expires_at: `gt.${new Date().toISOString()}`,
-    order: 'expires_at.desc',
-    limit: '1',
+    order: 'current_period_end.desc',
   })
-  const response = await call(`${supabaseUrl}/rest/v1/passes?${query}`, {
+  const response = await call(`${supabaseUrl}/rest/v1/subscriptions?${query}`, {
     headers: { apikey: anonKey, authorization: `Bearer ${person.token}` },
   })
-  if (!response.ok) throw new Error(`Supabase answered ${response.status} when asked for passes.`)
-  const rows = (await response.json()) as { expires_at: string }[]
-  return rows[0]?.expires_at ?? null
+  if (!response.ok) throw new Error(`Supabase answered ${response.status} when asked for subscriptions.`)
+  const rows = (await response.json()) as {
+    status: string
+    current_period_end: string
+    ends_at: string | null
+    customer: string
+  }[]
+  const isActive = (row: (typeof rows)[number]) =>
+    row.status === 'active' && Date.parse(row.current_period_end) + RENEWAL_GRACE_MS > Date.now()
+  const isPastDue = (row: (typeof rows)[number]) => row.status === 'past_due' || row.status === 'unpaid'
+  const row = rows.find(isActive) ?? rows.find(isPastDue) ?? rows[0]
+  return row
+    ? {
+        active: isActive(row),
+        pastDue: isPastDue(row),
+        periodEnd: row.current_period_end,
+        endsAt: row.ends_at,
+        customer: row.customer,
+      }
+    : null
+}
+
+/** One request to Stripe. A `form` makes it a POST. Throws unless Stripe agrees. */
+export const stripe = async (path: string, form?: URLSearchParams): Promise<Record<string, unknown>> => {
+  const response = await call(`https://api.stripe.com/v1/${path}`, {
+    method: form ? 'POST' : 'GET',
+    headers: {
+      authorization: `Bearer ${config().stripeKey}`,
+      ...(form ? { 'content-type': 'application/x-www-form-urlencoded' } : {}),
+    },
+    body: form?.toString(),
+  })
+  const data = (await response.json()) as Record<string, unknown> & { error?: { message?: string } }
+  if (!response.ok) throw new Error(`Stripe answered ${response.status}: ${data.error?.message ?? 'no reason'}`)
+  return data
 }
 
 /** Reads a small JSON body, or null when it is too large or not JSON. */

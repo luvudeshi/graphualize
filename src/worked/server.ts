@@ -9,7 +9,7 @@ import { isTopic, workedSolution, type WorkedSolution, type WorkedStep } from '.
 
 export { planById } from '../pro/plans'
 
-/** How much of a solution is shown to someone without a pass. */
+/** How much of a solution is shown to someone without Pro. */
 export const FREE_STEPS = 2
 
 export interface SolutionResponse {
@@ -20,8 +20,8 @@ export interface SolutionResponse {
 
 export type Answer = { ok: true; body: SolutionResponse } | { ok: false; reason: string }
 
-/** Writes the solution asked for. Without a pass, only its opening leaves here. */
-export const answerRequest = (input: unknown, hasPass: boolean): Answer => {
+/** Writes the solution asked for. Without Pro, only its opening leaves here. */
+export const answerRequest = (input: unknown, hasPro: boolean): Answer => {
   const request = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   if (!isTopic(request.topic)) return { ok: false, reason: 'That is not a topic with a worked solution.' }
   const session = readSession(JSON.stringify({ graph: request.graph }))
@@ -30,7 +30,7 @@ export const answerRequest = (input: unknown, hasPass: boolean): Answer => {
   const result = workedSolution(request.topic, session.graph, source)
   if (!result.ok) return result
   const { solution } = result
-  if (hasPass) return { ok: true, body: { solution, locked: [] } }
+  if (hasPro) return { ok: true, body: { solution, locked: [] } }
   const shown: WorkedStep[] = solution.steps.slice(0, FREE_STEPS)
   return {
     ok: true,

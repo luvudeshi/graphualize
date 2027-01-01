@@ -223,7 +223,7 @@ export const App = () => {
     initializeAuth()
   }, [initializeAuth])
 
-  // A pass belongs to an account, so it is looked up when one signs in and
+  // Pro belongs to an account, so it is looked up when one signs in and
   // forgotten when it signs out. Coming back from the payment page waits for
   // the new one, with the solution open behind it.
   const userId = useAuth((s) => s.profile?.id)

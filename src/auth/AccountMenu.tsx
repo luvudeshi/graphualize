@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { initialsFor, useAuth, type AuthProfile } from './store'
-import { passDate, usePro } from '../pro/store'
+import { membershipLine, usePro } from '../pro/store'
 import { GoogleIcon } from '../components/Icons'
 // The sheet and its item are drawn by the header's styles on either page.
 import '../styles/header.css'
@@ -72,7 +72,7 @@ const Avatar = ({ profile, size = 24 }: { profile: AuthProfile; size?: number })
  */
 const SignedInMenu = ({ profile }: { profile: AuthProfile }) => {
   const signOut = useAuth((s) => s.signOut)
-  const proUntil = usePro((s) => s.expiresAt)
+  const { membership, leaving, manageBilling } = usePro()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -129,8 +129,19 @@ const SignedInMenu = ({ profile }: { profile: AuthProfile }) => {
             saving then keeps graphs in this browser.
           </p>
 
-          {proUntil && (
-            <p className="gz-wb-account-note">Your Pro pass is on until {passDate(proUntil)}.</p>
+          {membership && (
+            <>
+              <p className="gz-wb-account-note">{membershipLine(membership)}</p>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={leaving !== null}
+                onClick={() => void manageBilling()}
+                className="gz-wb-item"
+              >
+                {leaving === 'billing' ? 'Opening billing…' : 'Manage billing or cancel'}
+              </button>
+            </>
           )}
 
           <button

@@ -2,8 +2,8 @@
  * Worked solutions: the whole argument for an answer, written out step by step
  * the way it would be on paper, for the graph someone drew.
  *
- * The server writes these (`api/solution.ts`), because the full text is what a
- * Pro pass buys. This module is therefore pure: a graph in, text out, with no
+ * The server writes these (`api/solution.ts`), because the full text is what
+ * Pro buys. This module is therefore pure: a graph in, text out, with no
  * browser, no React and no network. Every claim comes from the analysis code
  * the workbench runs, and where that code searched rather than proved, the
  * text says so.
