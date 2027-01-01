@@ -7,6 +7,8 @@
 interface ImportMetaEnv {
   /** Where the site is published; see `src/pages/site.ts`. */
   readonly VITE_SITE_URL?: string
+  /** Google's OAuth client ID, which is public; see `src/auth/google.ts`. */
+  readonly VITE_GOOGLE_CLIENT_ID?: string
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
 }

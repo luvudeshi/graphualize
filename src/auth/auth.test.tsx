@@ -13,6 +13,7 @@ const signInWithOAuth = vi.fn(async (_credentials: SignInWithOAuthCredentials) =
   data: {},
   error: null,
 }))
+const signInWithIdToken = vi.fn(async (_credentials: unknown) => ({ data: {}, error: null }))
 const signOut = vi.fn(async () => ({ error: null }))
 const getSession = vi.fn(async () => ({ data: { session: null as Session | null }, error: null }))
 const onAuthStateChange = vi.fn(
@@ -36,12 +37,20 @@ vi.mock('./client', () => ({
   supabaseUrl: () => 'https://example.supabase.co',
   getSupabase: () =>
     configured
-      ? { auth: { signInWithOAuth, signOut, getSession, onAuthStateChange } }
+      ? { auth: { signInWithOAuth, signInWithIdToken, signOut, getSession, onAuthStateChange } }
       : null,
   resetSupabaseForTests: () => {},
 }))
 
-const { useAuth, resetAuthSubscriptionForTests, initialsFor, SIGN_IN_UNAVAILABLE } = await import(
+/** Whether this page may send people to Google itself, and what came back. */
+const google = { url: null as string | null, answer: null as unknown }
+vi.mock('./google', () => ({
+  canSignInDirectly: () => google.url !== null,
+  googleSignInUrl: async () => google.url,
+  takeGoogleReturn: () => google.answer,
+}))
+
+const { browser, useAuth, resetAuthSubscriptionForTests, initialsFor, SIGN_IN_UNAVAILABLE } = await import(
   './store'
 )
 const { AccountMenu } = await import('./AccountMenu')
@@ -54,6 +63,8 @@ const sessionFor = (user: User): Session => ({ user }) as unknown as Session
 beforeEach(() => {
   configured = true
   vi.clearAllMocks()
+  google.url = null
+  google.answer = null
   getSession.mockResolvedValue({ data: { session: null }, error: null })
   probe.mockImplementation(async () => new Response(null))
   window.localStorage.clear()
@@ -219,6 +230,52 @@ describe('signing in', () => {
     useAuth.getState().initialize()
     await waitFor(() => expect(useAuth.getState().status).toBe('signedOut'))
     expect(useAuth.getState().error).toBeNull()
+  })
+})
+
+describe('signing in with Google directly', () => {
+  it('goes to Google itself, remembering the route, when this site can', async () => {
+    const goTo = vi.spyOn(browser, 'goTo').mockImplementation(() => {})
+    google.url = 'https://accounts.google.com/o/oauth2/v2/auth?x'
+    window.location.hash = '#/graph'
+    await useAuth.getState().signInWithGoogle()
+    expect(goTo).toHaveBeenCalledWith(google.url)
+    expect(signInWithOAuth).not.toHaveBeenCalled()
+    expect(window.sessionStorage.getItem('graphualize:auth:return-to')).toBe('#/graph')
+  })
+
+  it('has Supabase check the token it came back with, before reading the session', async () => {
+    google.answer = { token: 'signed-by-google', nonce: 'n' }
+    signInWithIdToken.mockImplementationOnce(async () => {
+      getSession.mockResolvedValue({
+        data: { session: sessionFor(userWith({ full_name: 'Ada' })) },
+        error: null,
+      })
+      return { data: {}, error: null }
+    })
+    useAuth.getState().initialize()
+    await waitFor(() => expect(useAuth.getState().status).toBe('signedIn'))
+    expect(signInWithIdToken).toHaveBeenCalledWith({
+      provider: 'google',
+      token: 'signed-by-google',
+      nonce: 'n',
+    })
+  })
+
+  it('says why when the token is refused, and stays signed out', async () => {
+    google.answer = { token: 'stale', nonce: 'n' }
+    signInWithIdToken.mockResolvedValueOnce({ data: {}, error: { message: 'Nonces mismatch' } } as never)
+    useAuth.getState().initialize()
+    await waitFor(() => expect(useAuth.getState().status).toBe('signedOut'))
+    expect(useAuth.getState().error).toBe('Nonces mismatch')
+  })
+
+  it('reports a cancelled sign-in without asking Supabase anything', async () => {
+    google.answer = { error: 'Sign-in was cancelled.' }
+    useAuth.getState().initialize()
+    await waitFor(() => expect(useAuth.getState().status).toBe('signedOut'))
+    expect(useAuth.getState().error).toBe('Sign-in was cancelled.')
+    expect(signInWithIdToken).not.toHaveBeenCalled()
   })
 })
 

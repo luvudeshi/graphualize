@@ -458,6 +458,15 @@ The script does not create the `graphs` table that account saves go to. Run
 `supabase db push`, or signed-in saves fail; `npm run verify:auth` with an
 access token checks the table and its row-level security.
 
+**Naming your site on Google's account chooser.** By default the chooser says
+"to continue to `<project>.supabase.co`". To have it name your own site, add the
+site's address with its trailing slash (`https://graphualize.app/`) to the OAuth
+client's **Authorized redirect URIs**, then set `VITE_GOOGLE_CLIENT_ID` to that
+client's ID for production builds. Google then returns an ID token straight to
+the site and Supabase checks it (`src/auth/google.ts`). Accounts are the same
+either way. Previews and development keep using the route through Supabase, and
+removing the variable puts production back on it too.
+
 **Checking it.** `npm run verify:auth` reports what is actually configured —
 whether the Google provider is enabled, what `SITE_URL` is, which redirect URLs
 are allow-listed, and whether localhost and production are among them. With
